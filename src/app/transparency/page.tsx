@@ -178,9 +178,8 @@ export default async function TransparencyPage() {
 							</h2>
 						</div>
 						<p className="mt-4 leading-7 text-muted-foreground">
-							Top nonprofit transparency pages make donor trust concrete. These
-							are the operating standards Beacon is publishing now while formal
-							reports and registration files are finalized.
+							These standards guide how we document spending, review project
+							results, and protect the children who take part.
 						</p>
 					</div>
 					<div className="grid gap-4 sm:grid-cols-2">

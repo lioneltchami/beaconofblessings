@@ -20,6 +20,8 @@ export const partnerLink = {
   href: "/partner-with-us",
 } as const;
 
+export const sponsorshipSubject = "Corporate Sponsorship";
+
 export function isPartnerLink({ href, label }: { href: string; label: string }) {
   return href === partnerLink.href || href === `${partnerLink.href}/` ||
     /^(partners?|partner with us)$/i.test(label.trim());
@@ -63,7 +65,7 @@ export const socialLinks = [
 ] as const;
 
 export const impactStats = [
-  { value: "92+", label: "Children Equipped" },
+  { value: "92", label: "School Bags Purchased" },
   { value: "96", label: "Sandals Purchased" },
   { value: "N1.37M", label: "First Project Spend" },
   { value: "2024", label: "First Field Project" },

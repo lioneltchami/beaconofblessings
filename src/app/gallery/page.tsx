@@ -52,7 +52,7 @@ export default async function GalleryPage() {
               href={content.cta.ctas?.[0]?.href ?? "/contact"}
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
-                "gap-2 border-brand-ivory/30 px-6 font-semibold text-brand-ivory hover:bg-brand-ivory/10",
+                "gap-2 border-brand-ivory/45 bg-transparent px-6 font-semibold text-brand-ivory hover:bg-brand-ivory/10",
               )}
             >
               {content.cta.ctas?.[0]?.label ?? "Volunteer With Us"}

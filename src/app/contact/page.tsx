@@ -16,7 +16,7 @@ import { ContactForm } from "@/components/contact-form";
 import { isStockPhoto } from "@/components/stock-photo-label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { getPublicPhone, siteConfig } from "@/data/site";
+import { getPublicPhone, siteConfig, sponsorshipSubject } from "@/data/site";
 import { pageMetadata } from "@/lib/metadata";
 import { contactFormEnabled } from "@/lib/resend";
 import { getContactPage, getSiteSettings } from "@/lib/sanity/queries";
@@ -36,8 +36,18 @@ const involvementIcons = {
   users: Users,
 } as const;
 
-export default async function ContactPage() {
-  const [content, settings] = await Promise.all([getContactPage(), getSiteSettings()]);
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ subject?: string | string[] }>;
+}) {
+  const [content, settings, params] = await Promise.all([
+    getContactPage(),
+    getSiteSettings(),
+    searchParams,
+  ]);
+  const sponsorshipInquiry = params.subject === sponsorshipSubject;
+  const emailHref = `mailto:${siteConfig.email}${sponsorshipInquiry ? `?subject=${encodeURIComponent(sponsorshipSubject)}` : ""}`;
   const phone = getPublicPhone(settings.phone);
   const contactInfo = [
     ...(phone ? [{ icon: Phone, label: "Phone", value: phone.label, href: phone.href }] : []),
@@ -93,12 +103,12 @@ export default async function ContactPage() {
 
       <section className="py-14 md:py-20">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 lg:grid-cols-[0.8fr_1.2fr]">
-          <aside className="space-y-5">
+          <section aria-labelledby="contact-direct" className="space-y-5">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.16em] text-foreground">
                 Direct contact
               </p>
-              <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight text-foreground">
+              <h2 id="contact-direct" className="mt-2 font-heading text-3xl font-bold tracking-tight text-foreground">
                 Reach the team without friction.
               </h2>
               <p className="mt-3 leading-7 text-muted-foreground">
@@ -141,7 +151,7 @@ export default async function ContactPage() {
               For urgent donation or receipt questions, include the Stripe
               checkout email and approximate donation date.
             </p>
-          </aside>
+          </section>
 
           <div>
             <Card className="border border-border bg-card p-0 shadow-sm">
@@ -157,9 +167,16 @@ export default async function ContactPage() {
                     <ContactForm />
                   </Suspense>
                 ) : (
-                  <p className="mt-2 leading-7 text-muted-foreground">
-                    The online contact form is currently unavailable.
-                  </p>
+                  <div className="mt-2 space-y-2 leading-7 text-muted-foreground">
+                    <p>
+                      {sponsorshipInquiry
+                        ? "Email us to start a sponsorship conversation."
+                        : "The online contact form is currently unavailable. You can still reach us by email."}
+                    </p>
+                    <a href={emailHref} className="break-words font-semibold text-foreground underline underline-offset-4">
+                      {siteConfig.email}
+                    </a>
+                  </div>
                 )}
               </CardContent>
             </Card>

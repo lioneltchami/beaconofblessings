@@ -1,7 +1,10 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import ImpactPage from "@/app/impact/page";
 import { impactMetrics, impactReport } from "@/data/impact";
+import { getImpactPage } from "@/lib/sanity/queries";
+
+vi.mock("@/lib/sanity/queries", { spy: true });
 
 describe("ImpactPage", () => {
 	it("renders annual results and donor evidence", async () => {
@@ -14,14 +17,12 @@ describe("ImpactPage", () => {
 			}),
 		).toBeInTheDocument();
 		expect(screen.getByText(impactReport.period)).toBeInTheDocument();
-		expect(screen.getByText(/evidence we keep/i)).toBeInTheDocument();
+		expect(screen.getByText(/reporting standards/i)).toBeInTheDocument();
 	});
 
-	it("shows only one clearly labeled illustration when using fallback imagery", async () => {
+	it("does not present placeholder imagery as outreach evidence", async () => {
 		render(await ImpactPage());
-		expect(screen.getAllByRole("img")).toHaveLength(1);
-		expect(screen.getByText("Illustrative photo")).toBeInTheDocument();
-		expect(screen.getByText(/does not document Beacon's work/i)).toBeInTheDocument();
+		expect(screen.queryByRole("img")).not.toBeInTheDocument();
 	});
 
 	it("renders each impact metric", async () => {
@@ -31,5 +32,20 @@ describe("ImpactPage", () => {
 			expect(screen.getByText(metric.value)).toBeInTheDocument();
 			expect(screen.getByText(metric.label)).toBeInTheDocument();
 		}
+	});
+
+	it("does not present a legacy recipient count as a verified result", async () => {
+		const draft = await getImpactPage();
+		vi.mocked(getImpactPage).mockResolvedValueOnce({
+			...draft,
+			metrics: [
+				{ value: "92+", label: "Children Equipped", detail: "Old estimate" },
+				...impactMetrics,
+			],
+		});
+		render(await ImpactPage());
+
+		expect(screen.queryByText(/children equipped|92\+/i)).not.toBeInTheDocument();
+		expect(screen.getByText("School Bags Purchased")).toBeInTheDocument();
 	});
 });

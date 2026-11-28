@@ -1,8 +1,7 @@
 import { Camera, CheckCircle2, FileText, TrendingUp } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
-import { isStockPhoto, StockPhotoLabel } from "@/components/stock-photo-label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { impactMetrics } from "@/data/impact";
 import { pageMetadata } from "@/lib/metadata";
 import { getImpactPage } from "@/lib/sanity/queries";
 
@@ -15,16 +14,13 @@ export const metadata = pageMetadata({
 
 export default async function ImpactPage() {
 	const content = await getImpactPage();
-	const heroImage = content.hero.images?.find(({ src }) => !isStockPhoto(src));
-	const documentaryImages = content.visualProof.images.filter(({ src }) => !isStockPhoto(src));
-	const illustration = content.visualProof.images.find(({ src }) => isStockPhoto(src));
-	const isIllustrated = documentaryImages.length === 0 && illustration !== undefined;
-	const visualImages = isIllustrated ? [illustration] : documentaryImages;
+	const reportedMetrics = content.metrics.filter(({ label }) => !/^children equipped$/i.test(label.trim()));
+	const metrics = reportedMetrics.length ? reportedMetrics : impactMetrics;
 
 	return (
 		<div className="flex flex-col bg-background">
 			<section className="bg-muted px-4 py-16 sm:py-24">
-				<div className={`mx-auto grid max-w-6xl gap-10 ${heroImage ? "lg:grid-cols-[0.92fr_1.08fr] lg:items-center" : ""}`}>
+				<div className="mx-auto max-w-6xl">
 					<div>
 						<p className="text-sm font-semibold uppercase tracking-[0.16em] text-foreground">
 							{content.hero.eyebrow}
@@ -40,24 +36,12 @@ export default async function ImpactPage() {
 							{content.report.period}
 						</div>
 					</div>
-					{heroImage && (
-						<div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted">
-							<Image
-								src={heroImage.src}
-								alt={heroImage.alt}
-								fill
-								priority
-								sizes="(min-width: 1024px) 44vw, 100vw"
-								className="object-cover"
-							/>
-						</div>
-					)}
 				</div>
 			</section>
 
 			<section className="px-4 py-14">
-				<div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
-					{content.metrics.map((metric) => (
+				<div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					{metrics.map((metric) => (
 						<Card key={metric.label} className="rounded-lg bg-card shadow-sm">
 							<CardHeader>
 								<p className="text-3xl font-bold text-foreground">{metric.value}</p>
@@ -118,12 +102,17 @@ export default async function ImpactPage() {
 						<CardHeader>
 							<div className="flex items-center gap-2 text-foreground">
 								<FileText className="h-5 w-5 text-foreground" />
-								<CardTitle className="text-2xl">Evidence we keep</CardTitle>
+								<CardTitle className="text-2xl">Reporting standards</CardTitle>
 							</div>
 						</CardHeader>
 						<CardContent>
 							<ul className="grid gap-3 sm:grid-cols-2">
-								{content.report.evidence.map((item) => (
+								{[
+									"Document expenses with procurement records and receipts.",
+									"Verify delivery and recipient totals before reporting them.",
+									"Only share photos approved for public use.",
+									"Publish summaries and reports when documentation is ready.",
+								].map((item) => (
 									<li key={item} className="flex items-start gap-3 text-sm leading-6 text-muted-foreground">
 										<CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-foreground" />
 										{item}
@@ -150,45 +139,6 @@ export default async function ImpactPage() {
 				</div>
 			</section>
 
-			<section className="bg-brand-teal px-4 py-16 text-brand-ivory">
-				<div className="mx-auto max-w-6xl">
-					<div className="max-w-2xl">
-						<p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-							{isIllustrated ? "Education in context" : content.visualProof.eyebrow}
-						</p>
-						<h2 className="mt-3 font-heading text-3xl font-bold">
-							{isIllustrated ? "Learning environments" : content.visualProof.title}
-						</h2>
-						<p className="mt-4 leading-7 text-brand-ivory/75">
-							{isIllustrated
-								? "This photo illustrates school life. It does not document Beacon's work."
-								: content.visualProof.body}
-						</p>
-					</div>
-					<div className={`mt-8 grid gap-4 ${isIllustrated ? "max-w-lg" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
-						{visualImages.map((image) => (
-							<figure
-								key={image.title}
-								className="overflow-hidden rounded-lg bg-brand-ivory/10"
-							>
-								<div className="relative aspect-[4/3]">
-									<Image
-										src={image.src}
-										alt={image.alt}
-										fill
-										sizes={isIllustrated ? "(min-width: 544px) 512px, 100vw" : "(min-width: 1024px) 22vw, (min-width: 640px) 50vw, 100vw"}
-										className="object-cover"
-									/>
-									<StockPhotoLabel src={image.src} />
-								</div>
-								<figcaption className="p-4 text-sm font-semibold">
-									{image.title}
-								</figcaption>
-							</figure>
-						))}
-					</div>
-				</div>
-			</section>
 		</div>
 	);
 }

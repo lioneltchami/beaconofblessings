@@ -24,7 +24,7 @@ export async function Footer() {
                 <p className="mt-1 text-sm text-muted-foreground">{siteConfig.tagline}</p>
               </div>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                {siteSettings.description}
+                We started with school supplies and community outreach. See what we have documented and how you can partner with us.
               </p>
               <Link href={partnerLink.href} className={buttonVariants({ className: "min-h-11" })}>
                 {partnerLink.label}

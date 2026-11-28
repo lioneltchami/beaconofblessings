@@ -1,3 +1,4 @@
+import { sponsorshipSubject } from "@/data/site";
 import type {
 	CardItem,
 	CTA,
@@ -6,6 +7,8 @@ import type {
 	PageHeroContent,
 	SectionContent,
 } from "@/lib/sanity/types";
+
+const sponsorshipInquiryHref = `/contact?subject=${encodeURIComponent(sponsorshipSubject)}`;
 
 export interface SponsorTier {
 	name: string;
@@ -197,7 +200,7 @@ export const partnerPageContent = {
 		ctas: [
 			{
 				label: "Request Sponsor Conversation",
-				href: "/contact?subject=Corporate%20Sponsorship",
+				href: sponsorshipInquiryHref,
 			},
 			{
 				label: "Download Sponsor Brief",
@@ -260,7 +263,7 @@ export const partnerPageContent = {
 		ctas: [
 			{
 				label: "Request Sponsor Conversation",
-				href: "/contact?subject=Corporate%20Sponsorship",
+				href: sponsorshipInquiryHref,
 			},
 			{ label: "Review Transparency", href: "/transparency", variant: "outline" },
 		],

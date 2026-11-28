@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { partnerLink, siteConfig } from "@/data/site";
 import { stockImages } from "@/data/stock-images";
 import { pageMetadata } from "@/lib/metadata";
+import { getApprovedHomePhoto } from "@/lib/sanity/queries";
 import { cn } from "@/lib/utils";
 
 const reportUrl =
@@ -16,15 +17,19 @@ export const metadata = pageMetadata({
   description: siteConfig.description,
 });
 
-export default function HomePage() {
+export default async function HomePage() {
+  const approvedPhoto = await getApprovedHomePhoto();
+  const photo = approvedPhoto?.src?.startsWith("https://cdn.sanity.io/images/") && approvedPhoto.alt?.trim()
+    ? approvedPhoto
+    : null;
   return (
     <>
       <section aria-labelledby="home-title" className="bg-background">
         <div className="relative isolate overflow-hidden bg-brand-teal">
           <Image
-            src={stockImages.classroomFocus}
-            alt="Students seated in a classroom during a lesson"
-            aria-describedby="home-photo-caption"
+            src={photo?.src ?? stockImages.classroomFocus}
+            alt={photo?.alt ?? "Students seated in a classroom during a lesson"}
+            aria-describedby={photo ? undefined : "home-photo-caption"}
             fill
             priority
             sizes="100vw"
@@ -51,15 +56,17 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-        <div className="border-b border-border bg-card">
-          <p
-            id="home-photo-caption"
-            className="mx-auto max-w-7xl px-6 py-2 text-xs leading-5 text-muted-foreground sm:px-10"
-          >
-            Illustrative stock photo from Pexels. It does not show Beacon of
-            Blessings participants or outreach.
-          </p>
-        </div>
+        {!photo && (
+          <div className="border-b border-border bg-card">
+            <p
+              id="home-photo-caption"
+              className="mx-auto max-w-7xl px-6 py-2 text-xs leading-5 text-muted-foreground sm:px-10"
+            >
+              Illustrative stock photo from Pexels. It does not show Beacon of
+              Blessings participants or outreach.
+            </p>
+          </div>
+        )}
       </section>
 
       <section

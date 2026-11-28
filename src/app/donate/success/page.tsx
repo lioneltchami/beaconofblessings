@@ -61,14 +61,13 @@ export default async function DonateSuccessPage({
   }[status.state];
 
   return (
-    <section className="bg-[#FAF6F1] px-6 py-20 sm:py-28">
+    <section className="bg-background px-6 py-20 sm:py-28">
       <div className="mx-auto max-w-lg text-center">
-        {/* Success icon -- teal gradient */}
-        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#2F7D5A] to-[#4FA778]">
-          <Heart className="h-10 w-10 text-white" fill="white" />
+        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-brand-teal">
+          <Heart aria-hidden="true" className="h-10 w-10 fill-current text-brand-ivory" />
         </div>
 
-        <h1 className="font-heading text-3xl font-bold tracking-tight text-[#256B4B] sm:text-4xl">
+        <h1 className="font-heading text-3xl text-foreground sm:text-4xl">
           {title}
         </h1>
 
@@ -85,21 +84,21 @@ export default async function DonateSuccessPage({
         <Card className="mt-8 border-t-4 border-primary">
           <CardContent className="space-y-3 pt-2">
             {status.state === "paid" ? (
-              <p className="text-sm font-medium text-primary">
+              <p className="text-sm font-medium text-foreground">
                 Receipt emails are handled separately from payment confirmation.
               </p>
             ) : (
-              <Link href="/contact" className="text-sm text-primary underline">
+              <Link href="/contact" className="text-sm text-foreground underline">
                 Contact us about a donation
               </Link>
             )}
 
-            <div className="border-l-4 border-[#E8A825] pl-4 text-left">
+            <div className="border-l-4 border-border pl-4 text-left">
               <blockquote className="text-sm italic text-muted-foreground">
                 &ldquo;Each of you should give what you have decided in your
                 heart to give, not reluctantly or under compulsion, for God
                 loves a cheerful giver.&rdquo;
-                <cite className="mt-1 block text-xs font-medium not-italic text-[#9A6A12]">
+                <cite className="mt-1 block text-xs font-medium not-italic text-foreground">
                   &mdash; 2 Corinthians 9:7
                 </cite>
               </blockquote>
@@ -112,7 +111,7 @@ export default async function DonateSuccessPage({
             href="/"
             className={cn(
               buttonVariants({ size: "lg" }),
-              "gap-2 bg-primary px-6 font-semibold text-white hover:bg-[#256B4B]",
+              "gap-2 px-6 font-semibold",
             )}
           >
             <Home className="h-4 w-4" />

@@ -98,7 +98,7 @@ export default async function PartnerWithUsPage() {
 						</p>
 					</div>
 					<ul aria-label="Sponsor due diligence" className="grid gap-5 md:grid-cols-3">
-						{content.dueDiligence.map((item) => {
+						{partnerPageContent.dueDiligence.map((item) => {
 							const Icon = iconByKey[item.iconKey as keyof typeof iconByKey] ?? BadgeCheck;
 							return (
 								<li key={item.title} className="border-t-2 border-primary pt-4">

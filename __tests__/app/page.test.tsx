@@ -1,14 +1,13 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
+import { getApprovedHomePhoto } from "@/lib/sanity/queries";
 
-vi.mock("@/lib/sanity/queries", () => {
-  throw new Error("The homepage must not depend on Sanity queries.");
-});
+vi.mock("@/lib/sanity/queries", () => ({ getApprovedHomePhoto: vi.fn(async () => null) }));
 
 describe("HomePage", () => {
-  it("leads with the official name, exact tagline, and partnership link", () => {
-    render(<HomePage />);
+  it("leads with the official name, exact tagline, and partnership link", async () => {
+    render(await HomePage());
 
     const hero = screen.getByRole("region", {
       name: "Beacon of Blessings Charity Initiative",
@@ -24,8 +23,8 @@ describe("HomePage", () => {
     expect(within(hero).getAllByRole("link")).toHaveLength(1);
   });
 
-  it("shows only the inherited classroom photo and labels it as illustrative", () => {
-    render(<HomePage />);
+  it("shows only the inherited classroom photo and labels it as illustrative", async () => {
+    render(await HomePage());
 
     const photo = screen.getByRole("img", {
       name: "Students seated in a classroom during a lesson",
@@ -37,8 +36,20 @@ describe("HomePage", () => {
     );
   });
 
-  it("links directly to the documented outreach report before presenting future plans", () => {
-    render(<HomePage />);
+  it("shows a published, approved Sanity photo with its own alt text", async () => {
+    vi.mocked(getApprovedHomePhoto).mockResolvedValueOnce({
+      src: "https://cdn.sanity.io/images/test/production/photo.jpg",
+      alt: "Boxes of supplies prepared for the outreach",
+    });
+    render(await HomePage());
+
+    expect(screen.getByRole("img", { name: "Boxes of supplies prepared for the outreach" }))
+      .toHaveAttribute("src", expect.stringContaining("cdn.sanity.io"));
+    expect(screen.queryByText(/illustrative stock photo/i)).not.toBeInTheDocument();
+  });
+
+  it("links directly to the documented outreach report before presenting future plans", async () => {
+    render(await HomePage());
 
     const [hero, outreach, future] = screen.getAllByRole("region");
     expect(hero).toHaveAccessibleName("Beacon of Blessings Charity Initiative");

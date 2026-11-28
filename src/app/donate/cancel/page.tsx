@@ -14,14 +14,13 @@ export const metadata = pageMetadata({
 
 export default function DonateCancelPage() {
   return (
-    <section className="bg-[#FAF6F1] px-6 py-20 sm:py-28">
+    <section className="bg-background px-6 py-20 sm:py-28">
       <div className="mx-auto max-w-lg text-center">
-        {/* Icon -- terracotta accent for cancelled state */}
-        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#2D3A6E]/10">
-          <RotateCcw className="h-10 w-10 text-[#2D3A6E]" />
+        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-muted">
+          <RotateCcw aria-hidden="true" className="h-10 w-10 text-foreground" />
         </div>
 
-        <h1 className="font-heading text-3xl font-bold tracking-tight text-[#256B4B] sm:text-4xl">
+        <h1 className="font-heading text-3xl text-foreground sm:text-4xl">
           Donation Cancelled
         </h1>
 
@@ -30,10 +29,10 @@ export default function DonateCancelPage() {
           whenever you are ready.
         </p>
 
-        <Card className="mt-8 border-t-4 border-[#2D3A6E]">
+        <Card className="mt-8 border-t-4 border-border">
           <CardContent className="space-y-3 pt-2">
-            <div className="rounded-lg bg-[#2D3A6E]/5 p-4">
-              <p className="text-sm font-medium text-[#2D3A6E]">
+            <div className="rounded-lg bg-muted p-4">
+              <p className="text-sm font-medium text-foreground">
                 You left Stripe Checkout. This page cannot confirm whether a
                 payment was made. Check your Stripe confirmation before trying again.
               </p>
@@ -46,7 +45,7 @@ export default function DonateCancelPage() {
             href="/donate"
             className={cn(
               buttonVariants({ size: "lg" }),
-              "gap-2 bg-[#E8A825] px-6 font-semibold text-[#21352B] hover:bg-[#9A6A12] hover:text-white",
+              "gap-2 px-6 font-semibold",
             )}
           >
             <ArrowRight className="h-4 w-4" />

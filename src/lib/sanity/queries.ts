@@ -262,6 +262,15 @@ export async function getHomePage(): Promise<HomePageContent> {
 	);
 }
 
+export async function getApprovedHomePhoto() {
+	return fetchWithFallback<{ src: string; alt: string } | null>(
+		null,
+		`*[_id == "homePage" && approvedHeroPhoto.approved == true && defined(approvedHeroPhoto.asset)][0]{
+			"src": approvedHeroPhoto.asset->url, "alt": approvedHeroPhoto.alt
+		}`,
+	);
+}
+
 export async function getProgramsPage(): Promise<ProgramsPageContent> {
 	return fetchWithFallback(
 		staticProgramsPageContent,
