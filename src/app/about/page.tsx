@@ -11,20 +11,22 @@ import {
   Sparkles,
   Target,
 } from "lucide-react";
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { StockPhotoLabel } from "@/components/stock-photo-label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { aboutPageContent as staticAboutPageContent } from "@/data/pages";
 import { siteConfig } from "@/data/site";
 import { stockImages } from "@/data/stock-images";
+import { pageMetadata } from "@/lib/metadata";
 import { getAboutPage, getCoreValues, getFounders } from "@/lib/sanity/queries";
 
-export const metadata: Metadata = {
-  title: `About Us | ${siteConfig.name}`,
-  description: `Learn about ${siteConfig.name} Charity Initiative -- our mission, story, founders, and commitment to transforming lives through educational support for vulnerable communities in Nigeria.`,
-};
+export const metadata = pageMetadata({
+  path: "/about",
+  title: "About Us",
+  description: "Meet the founders of Beacon of Blessings and learn how the charity helps children in Nigeria stay in school.",
+});
 
 const valueIcons = [Heart, BookOpen, Handshake, ShieldCheck];
 
@@ -75,6 +77,7 @@ export default async function AboutPage() {
                 sizes="(min-width: 1024px) 34vw, 100vw"
                 className="object-cover"
               />
+              <StockPhotoLabel src={heroImage.src} />
             </div>
             <div className="p-5">
               <p className="text-lg italic leading-relaxed text-[#256B4B]">

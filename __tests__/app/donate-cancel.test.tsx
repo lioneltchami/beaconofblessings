@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import DonateCancelPage from "@/app/donate/cancel/page";
+import DonateCancelPage, { metadata } from "@/app/donate/cancel/page";
 
 describe("DonateCancelPage", () => {
   it("renders the cancellation heading", () => {
@@ -10,10 +10,10 @@ describe("DonateCancelPage", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders the reassuring message about no charges", () => {
+  it("does not claim that no charge occurred", () => {
     render(<DonateCancelPage />);
     expect(
-      screen.getByText(/no charges were made to your account/i),
+      screen.getByText(/cannot confirm whether a payment was made/i),
     ).toBeInTheDocument();
   });
 
@@ -31,16 +31,10 @@ describe("DonateCancelPage", () => {
     expect(contactLink).toHaveAttribute("href", "/contact");
   });
 
-	it("renders the organisation email as a mailto link", () => {
-		render(<DonateCancelPage />);
-		const emailLink = screen.getByRole("link", {
-			name: /info@blessedbeaconcharity\.org/i,
-		});
-    expect(emailLink).toBeInTheDocument();
-    expect(emailLink).toHaveAttribute(
-      "href",
-      "mailto:info@blessedbeaconcharity.org",
-    );
+  it("does not publish an unverified inbox or index the result", () => {
+    render(<DonateCancelPage />);
+    expect(screen.getAllByRole("link").every((link) => !link.getAttribute("href")?.startsWith("mailto:"))).toBe(true);
+    expect(metadata.robots).toMatchObject({ index: false });
   });
 
   it("shows the 'you can try again anytime' message", () => {

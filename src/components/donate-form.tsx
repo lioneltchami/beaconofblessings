@@ -2,8 +2,7 @@
 
 import { Loader2, Lock, Shield } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { useFormStatus } from "react-dom";
+import { useRef, useState, type FormEvent } from "react";
 import { createCheckoutSession } from "@/app/actions/checkout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -58,11 +57,12 @@ function getImpactText(
 function SubmitButton({
   amount,
   frequency,
+  pending,
 }: {
   amount: number;
   frequency: "one-time" | "monthly";
+  pending: boolean;
 }) {
-  const { pending } = useFormStatus();
   const amountLabel =
     frequency === "monthly" ? `$${amount} Monthly` : `$${amount}`;
 
@@ -102,6 +102,10 @@ export function DonateForm({
   const [frequency, setFrequency] = useState<"one-time" | "monthly">(
     "one-time",
   );
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const checkoutAttempt = useRef("");
+  const inFlight = useRef(false);
 
   const presets = frequency === "monthly" ? monthlyPresets : oneTimePresets;
   const finalAmount = isCustom ? Number(customAmount) || 0 : selectedAmount;
@@ -113,11 +117,32 @@ export function DonateForm({
     setCustomAmount("");
   }
 
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setPending(true);
+    setError("");
+    try {
+      checkoutAttempt.current ||= crypto.randomUUID();
+      const data = new FormData(event.currentTarget);
+      data.set("attempt", checkoutAttempt.current);
+      const result = await createCheckoutSession(data);
+      if (result?.error) setError(result.error);
+    } catch {
+      setError("We couldn't open secure checkout. Please try again.");
+    } finally {
+      inFlight.current = false;
+      setPending(false);
+    }
+  }
+
   return (
-    <form action={createCheckoutSession}>
+    <form method="post" onSubmit={handleSubmit}>
       {/* Hidden fields for the server action */}
       <input type="hidden" name="amount" value={finalAmount} />
       <input type="hidden" name="frequency" value={frequency} />
+      <input name="website" hidden tabIndex={-1} autoComplete="off" />
       {selectedProgram && (
         <>
           <input type="hidden" name="programSlug" value={selectedProgram.slug} />
@@ -244,7 +269,7 @@ export function DonateForm({
                     type="number"
                     min="1"
                     max="999999"
-                    step="1"
+                    step="0.01"
                     placeholder="Enter amount"
                     value={customAmount}
                     onChange={(e) => setCustomAmount(e.target.value)}
@@ -281,6 +306,7 @@ export function DonateForm({
                   id="donorName"
                   name="donorName"
                   type="text"
+                  maxLength={120}
                   placeholder="Your name"
                   className="h-10"
                 />
@@ -293,6 +319,7 @@ export function DonateForm({
                   id="donorEmail"
                   name="donorEmail"
                   type="email"
+                  maxLength={254}
                   placeholder="your@email.com"
                   className="h-10"
                 />
@@ -302,7 +329,8 @@ export function DonateForm({
 
           {/* Submit */}
           <div className="space-y-4">
-            <SubmitButton amount={finalAmount} frequency={frequency} />
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+            <SubmitButton amount={finalAmount} frequency={frequency} pending={pending} />
 
             {/* Trust badges */}
             <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">

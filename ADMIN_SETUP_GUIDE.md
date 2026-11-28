@@ -1,5 +1,9 @@
 # Admin Setup Guide — Everything You Need to Do
 
+**Historical Vercel guide.** Use the [Netlify migration runbook](docs/netlify-migration.md)
+for the relaunch. The previous deployment, environment, and DNS instructions
+below are not active steps for the Netlify release.
+
 **Audience:** Lionel Tchami (technical founder)
 **Purpose:** Complete walkthrough from "code deployed on Vercel" to fully operational website at https://www.blessedbeaconcharity.org
 **Time estimate:** 3–5 hours of active work, plus up to 48 hours waiting for DNS propagation

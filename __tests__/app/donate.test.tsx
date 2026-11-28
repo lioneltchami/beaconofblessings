@@ -2,12 +2,14 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { donatePageContent } from "@/data/pages";
 import { programs } from "@/data/programs";
+import { checkoutAvailability } from "@/lib/stripe";
 
 // Stub DonateForm so we do not pull in useFormStatus / checkout action in this
 // page-level test — that component has its own dedicated test file.
 vi.mock("@/components/donate-form", () => ({
 	DonateForm: () => <div data-testid="donate-form-stub" />,
 }));
+vi.mock("@/lib/stripe", () => ({ checkoutAvailability: vi.fn(() => "disabled") }));
 
 vi.mock("@/lib/sanity/queries", () => ({
 	getDonatePage: vi.fn(() => Promise.resolve(donatePageContent)),
@@ -61,7 +63,15 @@ describe("DonatePage", () => {
 	});
 
 	it("renders the DonateForm placeholder", async () => {
+		vi.mocked(checkoutAvailability).mockReturnValueOnce("test");
 		render(await DonatePage());
 		expect(screen.getByTestId("donate-form-stub")).toBeInTheDocument();
+		expect(screen.getByText(/test checkout only/i)).toBeInTheDocument();
+	});
+
+	it("does not render checkout by default", async () => {
+		render(await DonatePage());
+		expect(screen.queryByTestId("donate-form-stub")).not.toBeInTheDocument();
+		expect(screen.getByText(/online donations are currently unavailable/i)).toBeInTheDocument();
 	});
 });

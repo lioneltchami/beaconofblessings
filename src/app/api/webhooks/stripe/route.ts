@@ -1,228 +1,120 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import {
-  sendDonationNotification,
-  sendDonationReceipt,
-} from "@/app/actions/emails";
-import { getStripe } from "@/lib/stripe";
+import { sendDonationNotification, sendDonationReceipt } from "@/lib/emails";
+import { isEmailAddress } from "@/lib/public-form";
+import { getStripe, isLiveStripe, stripeWebhookSecret } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
 
-function getSessionDonorEmail(session: Stripe.Checkout.Session) {
-  return (
-    session.customer_details?.email ||
-    session.customer_email ||
-    session.metadata?.donorEmail ||
-    ""
-  );
+type Donation = Parameters<typeof sendDonationReceipt>[0];
+type DeliveryFlags = "beacon_receipt_sent" | "beacon_notification_sent";
+
+async function deliver(
+  donation: Donation,
+  metadata: Stripe.Metadata | null,
+  markSent: (field: DeliveryFlags) => Promise<unknown>,
+) {
+  // Persist acceptance separately on the Stripe object so a retry only repeats
+  // the unfinished delivery. Resend deduplicates concurrent sends and lost replies.
+  const jobs = [
+    ["beacon_receipt_sent", sendDonationReceipt, donation.testRecipient || isEmailAddress(donation.donorEmail)],
+    ["beacon_notification_sent", sendDonationNotification, true],
+  ] as const;
+  const results = await Promise.allSettled(jobs.map(async ([field, send, eligible]) => {
+    if (!eligible || metadata?.[field] === "true") return;
+    if (!(await send(donation)).success) throw new Error(field);
+    await markSent(field);
+  }));
+  if (results.some(({ status }) => status === "rejected")) {
+    throw new Error("Donation email delivery incomplete");
+  }
 }
 
-function getInvoiceMetadata(invoice: Stripe.Invoice) {
-  return invoice.parent?.subscription_details?.metadata ?? {};
-}
-
-function getInvoiceDonorEmail(invoice: Stripe.Invoice) {
-  const metadata = getInvoiceMetadata(invoice);
-  return invoice.customer_email || metadata.donorEmail || "";
-}
-
-function getInvoiceDonorName(invoice: Stripe.Invoice) {
-  const metadata = getInvoiceMetadata(invoice);
-  return metadata.donorName || invoice.customer_name || "Recurring donor";
+async function handleDonation(stripe: Stripe, event: Stripe.Event, testRecipient?: string) {
+  switch (event.type) {
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded": {
+      const incoming = event.data.object;
+      if (incoming.mode !== "payment" || incoming.payment_status !== "paid" ||
+        incoming.metadata?.donationType !== "donation") return;
+      const session = await stripe.checkout.sessions.retrieve(incoming.id);
+      if (session.livemode !== event.livemode || session.mode !== "payment" || session.status !== "complete" ||
+        session.payment_status !== "paid" || session.metadata?.donationType !== "donation" ||
+        session.currency !== "usd" || !session.amount_total || session.amount_total < 100) return;
+      await deliver({
+        donorName: session.metadata.donorName || session.customer_details?.name || "Anonymous",
+        donorEmail: session.customer_details?.email || session.customer_email || "",
+        amount: session.amount_total / 100,
+        currency: "USD",
+        donationId: session.id,
+        deliveryKey: `${event.livemode ? "live" : "test"}/${session.id}`,
+        testRecipient,
+        date: new Date(session.created * 1_000).toISOString().slice(0, 10),
+        frequency: "one-time",
+        programName: session.metadata.programName,
+      }, session.metadata, (field) => stripe.checkout.sessions.update(session.id, {
+        metadata: { [field]: "true" },
+      }));
+      return;
+    }
+    case "invoice.paid": {
+      const incoming = event.data.object;
+      if (incoming.parent?.subscription_details?.metadata?.donationType !== "donation") return;
+      const invoice = await stripe.invoices.retrieve(incoming.id);
+      const metadata = invoice.parent?.subscription_details?.metadata;
+      if (invoice.livemode !== event.livemode || invoice.status !== "paid" || metadata?.donationType !== "donation" ||
+        invoice.currency !== "usd" || invoice.amount_paid <= 0) return;
+      await deliver({
+        donorName: metadata.donorName || invoice.customer_name || "Recurring donor",
+        donorEmail: invoice.customer_email || "",
+        amount: invoice.amount_paid / 100,
+        currency: "USD",
+        donationId: invoice.number ?? invoice.id,
+        deliveryKey: `${event.livemode ? "live" : "test"}/${invoice.id}`,
+        testRecipient,
+        date: new Date((invoice.status_transitions.paid_at ?? invoice.created) * 1_000)
+          .toISOString().slice(0, 10),
+        frequency: "monthly",
+        programName: metadata.programName,
+      }, invoice.metadata, (field) => stripe.invoices.update(invoice.id, {
+        metadata: { [field]: "true" },
+      }));
+    }
+  }
 }
 
 export async function POST(request: Request) {
-  const stripe = getStripe();
-
-  const rawBody = await request.text();
   const signature = request.headers.get("stripe-signature");
+  if (!signature) return NextResponse.json({ error: "Missing Stripe signature" }, { status: 400 });
 
-  if (!signature) {
-    return NextResponse.json(
-      { error: "Missing stripe-signature header" },
-      { status: 400 },
-    );
-  }
-
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (!webhookSecret) {
-    console.error("[stripe-webhook] STRIPE_WEBHOOK_SECRET is not set");
-    return NextResponse.json(
-      { error: "Webhook secret not configured" },
-      { status: 500 },
-    );
+  let stripe: Stripe;
+  let secret: string;
+  let live: boolean;
+  try {
+    secret = stripeWebhookSecret();
+    live = isLiveStripe();
+    stripe = getStripe();
+  } catch {
+    console.error("[stripe-webhook] Stripe is not configured");
+    return NextResponse.json({ error: "Webhook unavailable" }, { status: 503 });
   }
 
   let event: Stripe.Event;
-
   try {
-    event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    console.error("[stripe-webhook] Signature verification failed:", message);
-    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+    event = stripe.webhooks.constructEvent(await request.text(), signature, secret);
+  } catch {
+    return NextResponse.json({ error: "Invalid Stripe signature" }, { status: 400 });
+  }
+  if (event.livemode !== live) {
+    return NextResponse.json({ error: "Incorrect Stripe mode" }, { status: 400 });
   }
 
   try {
-    switch (event.type) {
-      case "checkout.session.completed": {
-        const session = event.data.object as Stripe.Checkout.Session;
-
-        if (session.mode === "payment" && session.payment_status === "paid") {
-          const donorName = session.metadata?.donorName ?? "Anonymous";
-          const donorEmail = getSessionDonorEmail(session);
-          const amount = (session.amount_total ?? 0) / 100;
-          const currency = (session.currency ?? "usd").toUpperCase();
-          const donationId = session.id;
-          const date = new Date().toISOString().split("T")[0];
-          const programName = session.metadata?.programName;
-
-          if (donorEmail) {
-            const [receiptResult, notificationResult] = await Promise.all([
-              sendDonationReceipt({
-                donorEmail,
-                donorName,
-                amount,
-                currency,
-                donationId,
-                date,
-                frequency: "one-time",
-                programName,
-              }),
-              sendDonationNotification({
-                donorName,
-                donorEmail,
-                amount,
-                currency,
-                donationId,
-                date,
-                frequency: "one-time",
-                programName,
-              }),
-            ]);
-
-            if (!receiptResult.success) {
-              console.error(
-                "[stripe-webhook] Failed to send donation receipt:",
-                receiptResult.error,
-              );
-            }
-            if (!notificationResult.success) {
-              console.error(
-                "[stripe-webhook] Failed to send donation notification:",
-                notificationResult.error,
-              );
-            }
-          } else {
-            console.warn(
-              "[stripe-webhook] No donor email in session metadata, skipping emails for session:",
-              session.id,
-            );
-          }
-        }
-        break;
-      }
-
-      case "invoice.paid": {
-        const invoice = event.data.object as Stripe.Invoice;
-        const metadata = getInvoiceMetadata(invoice);
-
-        if (metadata.donationType === "donation") {
-          const donorName = getInvoiceDonorName(invoice);
-          const donorEmail = getInvoiceDonorEmail(invoice);
-          const amount = (invoice.amount_paid ?? 0) / 100;
-          const currency = (invoice.currency ?? "usd").toUpperCase();
-          const donationId = invoice.number ?? invoice.id;
-          const programName = metadata.programName;
-          const date = new Date((invoice.created ?? Date.now() / 1000) * 1000)
-            .toISOString()
-            .split("T")[0];
-
-          if (donorEmail) {
-            const [receiptResult, notificationResult] = await Promise.all([
-              sendDonationReceipt({
-                donorEmail,
-                donorName,
-                amount,
-                currency,
-                donationId,
-                date,
-                frequency: "monthly",
-                programName,
-              }),
-              sendDonationNotification({
-                donorName,
-                donorEmail,
-                amount,
-                currency,
-                donationId,
-                date,
-                frequency: "monthly",
-                programName,
-              }),
-            ]);
-
-            if (!receiptResult.success) {
-              console.error(
-                "[stripe-webhook] Failed to send recurring donation receipt:",
-                receiptResult.error,
-              );
-            }
-            if (!notificationResult.success) {
-              console.error(
-                "[stripe-webhook] Failed to send recurring donation notification:",
-                notificationResult.error,
-              );
-            }
-          } else {
-            console.warn(
-              "[stripe-webhook] No donor email for recurring invoice, skipping emails for invoice:",
-              invoice.id,
-            );
-          }
-        } else {
-          const subscriptionRef =
-            invoice.parent?.subscription_details?.subscription ?? "none";
-          console.log(
-            "[stripe-webhook] Invoice paid:",
-            invoice.id,
-            "| Subscription:",
-            typeof subscriptionRef === "string"
-              ? subscriptionRef
-              : subscriptionRef.id,
-            "| Amount:",
-            (invoice.amount_paid ?? 0) / 100,
-            invoice.currency?.toUpperCase(),
-          );
-        }
-        break;
-      }
-
-      case "customer.subscription.deleted": {
-        const subscription = event.data.object as Stripe.Subscription;
-        console.log(
-          "[stripe-webhook] Subscription cancelled:",
-          subscription.id,
-          "| Customer:",
-          subscription.customer,
-          "| Status:",
-          subscription.status,
-        );
-        break;
-      }
-
-      default: {
-        console.log("[stripe-webhook] Unhandled event type:", event.type);
-      }
-    }
-
-    return NextResponse.json({ received: true }, { status: 200 });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    console.error("[stripe-webhook] Handler error:", message);
-    return NextResponse.json(
-      { error: "Webhook handler failed" },
-      { status: 500 },
-    );
+    const testRecipient = live ? undefined : process.env.STRIPE_TEST_EMAIL_TO?.trim();
+    if (live || testRecipient) await handleDonation(stripe, event, testRecipient);
+  } catch {
+    console.error("[stripe-webhook] Retry needed for event", event.id, event.type);
+    return NextResponse.json({ error: "Webhook delivery incomplete" }, { status: 500 });
   }
+  return NextResponse.json({ received: true });
 }

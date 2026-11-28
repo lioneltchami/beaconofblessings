@@ -7,19 +7,21 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DonateForm } from "@/components/donate-form";
 import { Card, CardContent } from "@/components/ui/card";
 import { siteConfig } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
 import { getDonatePage, getPrograms } from "@/lib/sanity/queries";
+import { checkoutAvailability } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/donate",
   title: "Donate",
   description: `Support ${siteConfig.name} Charity Initiative. Your donation provides school supplies, textbooks, and educational resources to vulnerable children in Nigeria.`,
-};
+});
 
 const iconByKey = {
   book: BookOpen,
@@ -32,7 +34,11 @@ const iconByKey = {
 } as const;
 
 export default async function DonatePage() {
-  const [content, programs] = await Promise.all([getDonatePage(), getPrograms()]);
+  const checkout = checkoutAvailability();
+  const [content, programs] = await Promise.all([
+    getDonatePage(),
+    checkout === "disabled" ? [] : getPrograms(),
+  ]);
 
   return (
     <>
@@ -109,9 +115,18 @@ export default async function DonatePage() {
           <p className="mb-8 text-center text-muted-foreground">
             {content.formSection.body}
           </p>
-          <Suspense fallback={null}>
-            <DonateForm programs={programs} />
-          </Suspense>
+          {checkout === "disabled" ? (
+            <p className="text-center font-medium">Online donations are currently unavailable.</p>
+          ) : (
+            <Suspense fallback={null}>
+              {checkout === "test" && (
+                <p className="mb-4 text-center font-medium">
+                  Test checkout only. No real donations will be collected.
+                </p>
+              )}
+              <DonateForm programs={programs} />
+            </Suspense>
+          )}
         </div>
       </section>
 

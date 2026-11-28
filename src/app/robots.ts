@@ -1,7 +1,5 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/data/site";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || siteConfig.url;
+import { siteOrigin } from "@/lib/metadata";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -16,6 +14,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: "/",
       },
     ],
-    sitemap: `${siteUrl}/sitemap.xml`,
+    sitemap: `${siteOrigin}/sitemap.xml`,
   };
 }

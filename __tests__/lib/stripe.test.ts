@@ -17,6 +17,7 @@ describe("getStripe()", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.unstubAllEnvs();
+    vi.stubEnv("STRIPE_MODE", "test");
   });
 
   afterEach(() => {
@@ -28,7 +29,7 @@ describe("getStripe()", () => {
 
     const { getStripe } = await import("@/lib/stripe");
     expect(() => getStripe()).toThrowError(
-      "STRIPE_SECRET_KEY is not set. Add it to your .env.local file.",
+      "STRIPE_SECRET_KEY must match STRIPE_MODE",
     );
   });
 
@@ -48,5 +49,52 @@ describe("getStripe()", () => {
     const first = getStripe();
     const second = getStripe();
     expect(first).toBe(second);
+  });
+
+  it("fails closed with no mode, or with live credentials on a preview", async () => {
+    const { getStripe } = await import("@/lib/stripe");
+    vi.stubEnv("STRIPE_MODE", "");
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_fake");
+    expect(getStripe).toThrow(/STRIPE_MODE/);
+    vi.stubEnv("STRIPE_MODE", "test");
+    expect(getStripe).toThrow(/must match/);
+    vi.stubEnv("STRIPE_MODE", "live");
+    vi.stubEnv("NEXT_PUBLIC_NETLIFY_CONTEXT", "preview");
+    vi.stubEnv("NODE_ENV", "production");
+    expect(getStripe).toThrow(/production deploy/);
+  });
+
+  it("keeps test Checkout returns separate from the canonical origin", async () => {
+    const { checkoutAvailability, checkoutOrigin } = await import("@/lib/stripe");
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_fake");
+    vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_fake");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://www.example.com");
+    vi.stubEnv("STRIPE_CHECKOUT_URL", "");
+    expect(checkoutAvailability()).toBe("disabled");
+    vi.stubEnv("STRIPE_CHECKOUT_URL", "https://staging.example.com/");
+    expect(checkoutOrigin()).toBe("https://staging.example.com");
+    vi.stubEnv("STRIPE_CHECKOUT_URL", "http://localhost:3000");
+    expect(checkoutOrigin()).toBe("http://localhost:3000");
+    vi.stubEnv("STRIPE_CHECKOUT_URL", "http://staging.example.com");
+    expect(checkoutAvailability()).toBe("disabled");
+  });
+
+  it("requires live email config and uses the public origin as live fallback", async () => {
+    const { checkoutAvailability, checkoutOrigin } = await import("@/lib/stripe");
+    vi.stubEnv("NEXT_PUBLIC_NETLIFY_CONTEXT", "production");
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("STRIPE_MODE", "live");
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_fake");
+    vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_fake");
+    vi.stubEnv("STRIPE_CHECKOUT_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://www.example.com");
+    vi.stubEnv("RESEND_API_KEY", "");
+    expect(checkoutAvailability()).toBe("disabled");
+    vi.stubEnv("RESEND_API_KEY", "re_fake");
+    vi.stubEnv("EMAIL_FROM", "Beacon <donations@example.com>");
+    vi.stubEnv("ORG_EMAIL", "team@example.com");
+    expect(checkoutOrigin()).toBe("https://www.example.com");
+    vi.stubEnv("STRIPE_CHECKOUT_URL", "https://localhost");
+    expect(checkoutAvailability()).toBe("disabled");
   });
 });

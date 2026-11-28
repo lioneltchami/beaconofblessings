@@ -38,7 +38,11 @@ import {
 	getUpcomingProjects as staticGetUpcoming,
 	projects as staticProjects,
 } from "@/data/projects";
-import { resources as staticResources } from "@/data/resources";
+import {
+	getResourceUrl,
+	type Resource,
+	resources as staticResources,
+} from "@/data/resources";
 import { partnerPageContent as staticPartnerPageContent } from "@/data/sponsors";
 import {
 	coreValues as staticCoreValues,
@@ -405,7 +409,6 @@ export async function getProject(slug: string): Promise<SanityProject | null> {
 		fallback ?? null,
 		`*[_type == "project" && slug.current == $slug][0]${PROJECT_PROJECTION}`,
 		{ slug },
-		{ merge: true },
 	);
 }
 
@@ -438,7 +441,7 @@ async function getProjectsByLifecycleStatus(
 
 export async function getCompletedProjects(): Promise<SanityProject[]> {
 	return getProjectsByLifecycleStatus(
-		"completed",
+		"archived",
 		staticGetCompleted() as unknown as SanityProject[],
 	);
 }
@@ -592,9 +595,26 @@ export async function getAlbumSlugs(): Promise<string[]> {
 
 // ── Resources ─────────────────────────────────────
 
-export async function getResources(): Promise<SanityResource[]> {
-	return fetchListWithFallback(
-		staticResources as unknown as SanityResource[],
+export async function getResources(): Promise<Array<Resource | SanityResource>> {
+	const published = await fetchListWithFallback<SanityResource>(
+		[],
 		`*[_type == "resource"] | order(date desc)${RESOURCE_PROJECTION}`,
 	);
+	if (!hasItems(published)) return staticResources;
+
+	const remaining = staticResources.filter((resource) => resource.fileUrl);
+	const resources = published.map((resource) => {
+		const fallbackIndex = remaining.findIndex((fallback) =>
+			fallback.id === resource.id ||
+			(fallback.category === resource.category &&
+				fallback.title.toLowerCase() === resource.title?.trim().toLowerCase()),
+		);
+		if (fallbackIndex === -1) return resource;
+
+		const [fallback] = remaining.splice(fallbackIndex, 1);
+		return getResourceUrl(resource)
+			? resource
+			: { ...resource, fileUrl: fallback.fileUrl };
+	});
+	return [...resources, ...remaining];
 }

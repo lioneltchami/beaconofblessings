@@ -1,10 +1,14 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import { createRequire } from "node:module";
 
 export default defineConfig({
   plugins: [react()],
   resolve: {
     tsconfigPaths: true,
+    alias: {
+      "server-only": createRequire(import.meta.url).resolve("next/dist/compiled/server-only/empty"),
+    },
   },
   test: {
     environment: "jsdom",

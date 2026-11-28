@@ -11,7 +11,7 @@ This repository is a Next.js application with:
 - Resend-powered email notifications and receipts
 - Public document/resource downloads
 - Project lifecycle logic that automatically moves projects between upcoming, current, and completed based on dates
-- Tests, linting, security headers, and Vercel deployment support
+- Tests, linting, security headers, and Netlify deployment support
 
 The site is designed so non-developers can manage as much content as possible through Sanity while the codebase keeps reliable fallbacks and business logic.
 
@@ -75,10 +75,9 @@ The public visitor experience includes:
 | CMS | Sanity |
 | Payments | Stripe Checkout |
 | Email | Resend |
-| Hosting | Vercel |
+| Hosting | Netlify with the OpenNext adapter |
 | Testing | Vitest + Testing Library |
 | Linting | ESLint |
-| Analytics | Vercel Analytics and Speed Insights |
 
 ## Core Architecture
 
@@ -118,7 +117,8 @@ The fallback data is not temporary placeholder data. It is an intentional safety
 |   `-- documents/           # Public PDF/document assets
 |-- __tests__/               # Unit and page/component tests
 |-- next.config.ts           # Next config, image domains, security headers
-|-- vercel.json              # Vercel function/region config
+|-- netlify.toml             # Netlify build and deploy contexts
+|-- vercel.json              # Historical Vercel rollback config
 |-- package.json             # Scripts and dependencies
 `-- README.md                # This guide
 ```
@@ -232,7 +232,8 @@ The site considers Sanity configured when `SANITY_PROJECT_ID` exists.
 export const isSanityConfigured = Boolean(projectId);
 ```
 
-If `SANITY_TOKEN` exists, the client uses authenticated requests. If no token is available in production, it uses Sanity CDN reads.
+If `SANITY_READ_TOKEN` exists, the site uses authenticated reads. If no read
+token is available in production, it uses Sanity CDN reads.
 
 ### Seeding Sanity
 
@@ -338,7 +339,8 @@ projects use `endDate` unless `autoArchiveAfterEndDate` is set to false.
 
 When `lifecycleMode` is `"manual"`:
 
-The site uses the `status` field exactly as entered.
+The site uses the editor's status. The legacy stored value `completed` means
+Archived for placement and does not confirm delivery.
 
 Manual mode is useful if:
 
@@ -347,22 +349,16 @@ Manual mode is useful if:
 - A launch date changed but the team does not want the site to move it yet.
 - The team wants editorial control over a special project.
 
-### Relative Completed Dates
+### Relative Archive Dates
 
-Completed projects show relative time through:
+Archived projects show the time since their archive date or scheduled end date:
 
 ```ts
-formatProjectCompletedAgo(project)
+formatProjectArchiveAge(project)
 ```
 
-Examples:
-
-- `Completed today`
-- `20 months ago`
-- `2 years ago`
-- `10 years ago`
-
-This is why a project completed today will naturally read as older in future years without editing code.
+For example, `Archive date: 10 years ago` refers to the scheduled archive
+boundary, not a verified date of completion.
 
 ### Archive Pages
 
@@ -374,8 +370,9 @@ src/app/projects/[slug]/page.tsx
 ```
 
 `/projects/archive` is the archive index. `/projects/[slug]` is the project
-detail/archive record page. Completed projects can optionally link to an
-`archiveRecord` with final outcomes, a report URL, and a gallery link.
+detail/archive record page. Projects without published verified outcomes show
+**Outcomes pending**. Link an `archiveRecord` once reviewed evidence is available.
+See the [project closeout checklist](docs/project-closeout-checklist.md).
 
 ### Current Project Data
 
@@ -391,7 +388,10 @@ Fallback project examples in `src/data/projects.ts`:
 
 ### Important Note
 
-There is no background job mutating project records every night. The lifecycle is computed when the site renders or revalidates, and `.github/workflows/scheduled-refresh.yml` provides a weekly build/refresh check. If `VERCEL_DEPLOY_HOOK_URL` is configured in GitHub Secrets, that scheduled workflow can also trigger a Vercel redeploy.
+There is no background job mutating project records. Lifecycle status is computed
+when project pages render and revalidated on Netlify with either Sanity content
+or the built-in fallback. No scheduled redeploy is needed. See the
+[Netlify migration runbook](docs/netlify-migration.md).
 
 ## Resources and Public Documents
 
@@ -726,19 +726,10 @@ is available at:
 
 ## Environment Variables
 
-Start from:
-
-```txt
-.env.example
-```
-
-Create a local environment file:
-
-```bash
-cp .env.example .env
-```
-
-or:
+Use [`.env.example`](.env.example) for local development. For hosted values, use
+Netlify **Project configuration > Environment variables** and follow the
+[runbook's environment and scope checklist](docs/netlify-migration.md#stage-the-release).
+Never upload a local environment file or use live variables in a preview.
 
 ```bash
 cp .env.example .env.local
@@ -764,21 +755,22 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3001
 SANITY_PROJECT_ID=your-project-id
 SANITY_DATASET=production
 SANITY_API_VERSION=2024-01-01
-SANITY_TOKEN=your-token
+SANITY_READ_TOKEN=your-read-only-token
 ```
 
 Notes:
 
 - `SANITY_PROJECT_ID` turns on Sanity fetching.
-- `SANITY_TOKEN` is needed for authenticated/private reads and seeding.
+- `SANITY_READ_TOKEN` is only for authenticated site reads. Keep any seeding
+  credential separate and off Netlify.
 - Without Sanity config, the site uses static fallback data.
 
 ### Stripe
 
 ```bash
+STRIPE_MODE=test
 STRIPE_SECRET_KEY=sk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
 ```
 
 Notes:
@@ -786,27 +778,29 @@ Notes:
 - `STRIPE_SECRET_KEY` is required for Checkout.
 - `STRIPE_WEBHOOK_SECRET` is required for webhook verification.
 - The current donation form uses server-side Checkout creation.
+- Leave Stripe variables unset for the information-only release. Test in a
+  draft before enabling live mode in production.
 
 ### Resend
 
 ```bash
+CONTACT_FORM_ENABLED=false
 RESEND_API_KEY=re_...
-EMAIL_FROM=Beacon of Blessings <noreply@yourdomain.com>
+EMAIL_FROM="Beacon of Blessings <noreply@yourdomain.com>"
 ORG_EMAIL=info@blessedbeaconcharity.org
 ```
 
 Notes:
 
 - `ORG_EMAIL` receives contact form and donation notification emails.
-- `EMAIL_FROM` must be a sender address allowed by Resend.
+- Keep `CONTACT_FORM_ENABLED` false or unset until an approved sender and test
+  inbox have been verified. `EMAIL_FROM` must be verified with Resend.
 
 ### Analytics
 
 ```bash
 NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
 ```
-
-The app also includes Vercel Analytics and Speed Insights dependencies.
 
 ## Local Development
 
@@ -912,52 +906,15 @@ Then start or restart the local dev server and manually smoke test:
 
 ## Deployment
 
-The app is configured for Vercel.
+The Netlify relaunch uses [`netlify.toml`](netlify.toml) and the OpenNext adapter
+to build the site, route handlers, and server actions. Use the
+[Netlify migration runbook](docs/netlify-migration.md) for the draft, production
+configuration, DNS cutover, and rollback. The intended Git production source is
+`lioneltchami/beaconofblessings`, branch `main`, after release approval.
 
-Important files:
-
-```txt
-vercel.json
-DEPLOYMENT.md
-```
-
-`vercel.json` sets:
-
-- Framework: Next.js
-- Region: `iad1`
-- Stripe webhook max duration: 30 seconds
-
-Deploy through Vercel with the required environment variables set in the Vercel dashboard.
-
-### Production Environment Checklist
-
-Set these in Vercel:
-
-```bash
-NEXT_PUBLIC_SITE_URL=https://www.blessedbeaconcharity.org
-SANITY_PROJECT_ID=...
-SANITY_DATASET=production
-SANITY_API_VERSION=2024-01-01
-SANITY_TOKEN=...
-STRIPE_SECRET_KEY=...
-STRIPE_WEBHOOK_SECRET=...
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=...
-RESEND_API_KEY=...
-EMAIL_FROM=...
-ORG_EMAIL=...
-```
-
-Then configure Stripe webhook endpoint:
-
-```txt
-https://www.blessedbeaconcharity.org/api/webhooks/stripe
-```
-
-Webhook events to send:
-
-- `checkout.session.completed`
-- `invoice.paid`
-- `customer.subscription.deleted`
+[`DEPLOYMENT.md`](DEPLOYMENT.md), [`ADMIN_SETUP_GUIDE.md`](ADMIN_SETUP_GUIDE.md),
+and `vercel.json` describe the **historical Vercel setup**. Do not use their
+deployment, environment, or DNS steps for the Netlify release.
 
 ## Common Content Tasks
 
@@ -1005,8 +962,9 @@ Use `lifecycleMode: auto` if the project should move automatically.
 
 Use `lifecycleMode: manual` if the team wants to force the status.
 
-For completed projects, create or link an archive record with final outcomes,
-report URL, published date, and optional gallery link.
+After verifying delivery or another actual outcome, create or link an archive
+record with approved outcomes, report URL, published date, and optional gallery
+link. Do not put planned targets in the outcome field.
 
 For projects that need a Term of Reference, use the project
 `termsOfReference` field. Include the project lead, purpose, scope, budget
@@ -1168,7 +1126,7 @@ Check:
 SANITY_PROJECT_ID
 SANITY_DATASET
 SANITY_API_VERSION
-SANITY_TOKEN
+SANITY_READ_TOKEN
 ```
 
 If `SANITY_PROJECT_ID` is missing, the site intentionally uses static fallback content.
@@ -1387,8 +1345,8 @@ Use this checklist before major releases:
 - Run `npm test`.
 - Run `npm run build`.
 - Confirm `/resources` has no console errors.
-- Confirm `/projects` shows Current, Completed, and Upcoming sections correctly.
-- Confirm completed projects show relative dates.
+- Confirm `/projects` shows Current, Archive, and Upcoming sections correctly.
+- Confirm archive entries show relative dates and distinguish verified outcomes from pending ones.
 - Confirm certificate PDF opens.
 - Confirm contact form sends or logs correctly.
 - Confirm donation checkout redirects to Stripe in test mode before switching live mode.
@@ -1396,7 +1354,7 @@ Use this checklist before major releases:
 - Confirm Resend sender/domain is verified.
 - Confirm Sanity content has the expected required page documents.
 - Confirm fallback content is still accurate.
-- Confirm Vercel environment variables match production values.
+- Confirm Netlify environment variables are in the correct deploy context and scope.
 - Confirm no secrets were committed.
 
 ## Related Documentation
@@ -1405,8 +1363,9 @@ Additional project documentation files:
 
 - `SANITY_SETUP.md`
 - `CONTENT_EDITOR_GUIDE.md`
-- `ADMIN_SETUP_GUIDE.md`
-- `DEPLOYMENT.md`
+- [Netlify migration runbook](docs/netlify-migration.md)
+- [Historical Vercel admin guide](ADMIN_SETUP_GUIDE.md)
+- [Historical Vercel deployment guide](DEPLOYMENT.md)
 - `CODEBASE_REVIEW.md`
 
 This README is the main technical and operational overview. The other documents may contain deeper setup or historical review notes.

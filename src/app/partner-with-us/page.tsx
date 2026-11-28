@@ -8,19 +8,19 @@ import {
 	HeartHandshake,
 	ShieldCheck,
 } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { siteConfig } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
 import { getPartnerPage } from "@/lib/sanity/queries";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-	title: `Partner With Us | ${siteConfig.name}`,
+export const metadata = pageMetadata({
+	path: "/partner-with-us",
+	title: "Partner With Us",
 	description:
 		"Corporate sponsorship and partnership options for Beacon of Blessings, including due-diligence proof, funding needs, sponsor tiers, and reporting commitments.",
-};
+});
 
 const iconByKey = {
 	badge: BadgeCheck,

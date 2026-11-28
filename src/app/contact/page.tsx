@@ -9,44 +9,24 @@ import {
   Share2,
   Users,
 } from "lucide-react";
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ContactForm } from "@/components/contact-form";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { siteConfig } from "@/data/site";
-import { getContactPage } from "@/lib/sanity/queries";
+import { getPublicPhone, siteConfig } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
+import { contactFormEnabled } from "@/lib/resend";
+import { getContactPage, getSiteSettings } from "@/lib/sanity/queries";
 
-export const metadata: Metadata = {
+export const dynamic = "force-dynamic";
+
+export const metadata = pageMetadata({
+  path: "/contact",
   title: "Contact Us",
   description: `Get in touch with ${siteConfig.name}. We would love to hear from you about donations, volunteering, partnerships, or general inquiries.`,
-};
-
-const contactInfo = [
-  {
-    icon: Mail,
-    label: "Email",
-    value: siteConfig.email,
-    href: `mailto:${siteConfig.email}`,
-  },
-  {
-    icon: Phone,
-    label: "Phone",
-    value: siteConfig.phone,
-    href: `tel:${siteConfig.phone.replace(/\s/g, "")}`,
-  },
-  {
-    icon: MapPin,
-    label: "Address",
-    value: siteConfig.address,
-  },
-  {
-    icon: Clock,
-    label: "Office Hours",
-    value: siteConfig.officeHours,
-  },
-];
+});
 
 const involvementIcons = {
   handshake: Handshake,
@@ -56,7 +36,14 @@ const involvementIcons = {
 } as const;
 
 export default async function ContactPage() {
-  const content = await getContactPage();
+  const [content, settings] = await Promise.all([getContactPage(), getSiteSettings()]);
+  const phone = getPublicPhone(settings.phone);
+  const contactInfo = [
+    ...(phone ? [{ icon: Phone, label: "Phone", value: phone.label, href: phone.href }] : []),
+    { icon: MapPin, label: "Address", value: siteConfig.address, href: undefined },
+    { icon: Clock, label: "Office Hours", value: siteConfig.officeHours, href: undefined },
+  ];
+  const enabled = contactFormEnabled();
 
   return (
     <div className="flex flex-col bg-[#FAF6F1]">
@@ -124,8 +111,8 @@ export default async function ContactPage() {
                 Reach the team without friction.
               </h2>
               <p className="mt-3 leading-7 text-muted-foreground">
-                Use the form for program questions, donor verification,
-                volunteering, and partnership inquiries.
+                For program questions, donor verification, volunteering,
+                and partnership inquiries.
               </p>
             </div>
 
@@ -174,11 +161,15 @@ export default async function ContactPage() {
                 <h2 className="font-heading text-3xl font-bold tracking-tight text-[#256B4B]">
                   Send Us a Message
                 </h2>
-                <p className="mb-7 mt-2 leading-7 text-muted-foreground">
-                  A concise message helps us answer faster. Tell us the topic,
-                  the outcome you need, and the best way to reach you.
-                </p>
-                <ContactForm />
+                {enabled ? (
+                  <Suspense fallback={null}>
+                    <ContactForm />
+                  </Suspense>
+                ) : (
+                  <p className="mt-2 leading-7 text-muted-foreground">
+                    The online contact form is currently unavailable.
+                  </p>
+                )}
               </CardContent>
             </Card>
           </div>

@@ -1,23 +1,16 @@
 "use client";
 
-import { Camera, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import type { AlbumPhoto } from "@/data/albums";
 import { cn } from "@/lib/utils";
 
-const categoryColors: Record<string, string> = {
-  Education: "from-[#2F7D5A] to-[#256B4B]",
-  Community: "from-[#2F7D5A] to-[#E8A825]",
-  Team: "from-[#4FA778] to-[#2F7D5A]",
-  Impact: "from-[#2D3A6E] to-[#E8A825]",
-};
-
 interface LightboxProps {
-  photos: AlbumPhoto[];
+  photos: Array<AlbumPhoto & { src: string }>;
   initialIndex: number;
   onClose: () => void;
   albumTitle: string;
-  albumCategory?: string;
 }
 
 export function Lightbox({
@@ -25,13 +18,11 @@ export function Lightbox({
   initialIndex,
   onClose,
   albumTitle,
-  albumCategory = "Education",
 }: LightboxProps) {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [direction, setDirection] = useState<"left" | "right" | null>(null);
 
   const photo = photos[currentIndex];
-  const gradient = categoryColors[albumCategory] || categoryColors.Education;
 
   const goNext = useCallback(() => {
     if (currentIndex < photos.length - 1) {
@@ -128,7 +119,6 @@ export function Lightbox({
         <ChevronRight className="h-6 w-6" />
       </button>
 
-      {/* Photo placeholder card */}
       <div
         className="mx-auto w-full max-w-2xl px-4"
         onClick={(e) => e.stopPropagation()}
@@ -140,24 +130,21 @@ export function Lightbox({
             direction === "left" && "animate-slide-right",
           )}
         >
-          <div
-            className={cn(
-              "flex aspect-[4/3] flex-col items-center justify-center bg-gradient-to-br",
-              gradient,
-            )}
-          >
-            <Camera className="mb-4 h-16 w-16 text-white/30" />
-            <p className="px-8 text-center text-lg font-medium text-white">
-              {photo.title}
-            </p>
-            {photo.description && (
-              <p className="mt-2 px-8 text-center text-sm text-white/70">
-                {photo.description}
-              </p>
-            )}
+          <div className="relative h-[60vh]">
+            <Image
+              src={photo.src}
+              alt={photo.image?.alt || photo.title}
+              fill
+              sizes="(min-width: 672px) 640px, 95vw"
+              className="object-contain"
+            />
           </div>
           <div className="bg-[#21352B] px-6 py-4">
             <p className="text-sm text-[#FAF6F1]/60">{albumTitle}</p>
+            <p className="font-medium text-white">{photo.title}</p>
+            {photo.description && (
+              <p className="mt-2 text-sm text-white/70">{photo.description}</p>
+            )}
           </div>
         </div>
       </div>

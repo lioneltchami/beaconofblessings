@@ -1,5 +1,4 @@
 import { ArrowRight, Calendar, Clock, User } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Card,
@@ -11,12 +10,14 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { getBlogPosts } from "@/lib/sanity/queries";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/blog",
   title: "Blog",
   description:
     "Stories, updates, and reflections from Beacon of Blessings — illuminating futures through education in Nigeria.",
-};
+});
 
 function formatDate(dateString: string) {
   return new Date(dateString).toLocaleDateString("en-US", {

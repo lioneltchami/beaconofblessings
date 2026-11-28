@@ -1,6 +1,8 @@
 "use server";
 
-import { sendContactNotification } from "./emails";
+import { sendContactNotification } from "@/lib/emails";
+import { allowSubmission, formText, isEmailAddress } from "@/lib/public-form";
+import { contactFormEnabled } from "@/lib/resend";
 
 interface ContactResult {
   success: boolean;
@@ -10,40 +12,46 @@ interface ContactResult {
 export async function submitContactForm(
   formData: FormData,
 ): Promise<ContactResult> {
-  const name = formData.get("name") as string;
-  const email = formData.get("email") as string;
-  const subject = formData.get("subject") as string;
-  const message = formData.get("message") as string;
+  if (!contactFormEnabled()) {
+    return { success: false, error: "The contact form is currently unavailable." };
+  }
+
+  const name = formText(formData, "name", 120);
+  const email = formText(formData, "email", 254);
+  const subject = formText(formData, "subject", 160);
+  const message = formText(formData, "message", 5_000);
+  if ([name, email, subject, message].includes(null)) {
+    return { success: false, error: "Check the length and format of each field." };
+  }
 
   if (!name || !email || !subject || !message) {
     return { success: false, error: "All fields are required." };
   }
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
+  if (!isEmailAddress(email)) {
     return { success: false, error: "Invalid email address." };
   }
 
-  try {
-    const result = await sendContactNotification({
-      senderName: name,
-      senderEmail: email,
-      subject,
-      message,
-    });
+  if (formText(formData, "website", 200) !== "" ||
+    /\p{Cc}/u.test(name + subject)) {
+    return { success: false, error: "This message could not be submitted." };
+  }
+  if (!await allowSubmission("contact")) {
+    return { success: false, error: "Too many attempts. Please try again later." };
+  }
 
-    if (!result.success) {
-      console.error("[submitContactForm] email failed:", result.error);
-      // Still return success to the user — we don't want to expose email errors
-      // In production, we'd queue the message for retry
-    }
+  const result = await sendContactNotification({
+    senderName: name,
+    senderEmail: email,
+    subject,
+    message: message.replace(/\r\n?/g, "\n"),
+  });
 
-    return { success: true };
-  } catch (err) {
-    console.error("[submitContactForm] unexpected error:", err);
+  if (!result.success) {
     return {
       success: false,
-      error: "Something went wrong. Please try again later.",
+      error: "We couldn't confirm your message was sent. Please try again.",
     };
   }
+  return { success: true };
 }

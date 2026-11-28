@@ -59,7 +59,7 @@ export const projects: Project[] = [
 		date: "2024",
 		budget: "N1,372,200",
 		description:
-			"Our first outreach project equipped children in underserved communities with school supplies and hosted a community celebration event. The published financial report records N1,372,200 in funds received and N1,372,200 in total expenditure.",
+			"Our first outreach focused on school supplies and a community celebration. The published financial report records N1,372,200 in funds received and N1,372,200 in total expenditure.",
 		impact: [
 			"96 pairs of sandals purchased for children",
 			"92 school bags purchased for children",
@@ -71,10 +71,13 @@ export const projects: Project[] = [
 		archiveRecord: {
 			title: "2024 Educational Supplies Outreach Archive",
 			summary:
-				"Final archive record for Beacon of Blessings' first outreach, tying the published financial report to the delivered school-readiness support.",
+				"The published financial report documents school supplies purchased, spending for the community celebration, and how the first outreach was funded.",
 			outcomes: [
-				"92 children equipped with school bags and learning support",
+				"92 school bags purchased for children",
 				"96 pairs of sandals purchased for children",
+				"Books, pencils, pens, and stockings purchased for school readiness",
+				"The report records purchases and logistics for the community celebration",
+				"ADA (Apoti Development Association, Cameroon) contributed N196,564, helping ensure funds received fully covered all project expenditures",
 				"N1,372,200 received and N1,372,200 spent according to the published financial report",
 			],
 			reportUrl:
@@ -95,12 +98,10 @@ export const projects: Project[] = [
 		date: "15 June 2026",
 		budget: "N150,000 - N200,000",
 		description:
-			"A one-day faith and youth-support outreach where Beacon of Blessings will purchase and distribute Bibles to young people in the community.",
+			"A one-day outreach planned to provide Bibles and faith encouragement to young people in the community.",
 		impact: [
-			"Bibles purchased for youth in the community",
-			"Faith encouragement shared through a simple, community-led outreach",
-			"Femi will coordinate purchase, delivery, and distribution on behalf of the team",
-			"Post-project notes and receipts will be collected for the archive record",
+			"Purchase Bibles for young people in the community",
+			"Offer faith encouragement through a community-led outreach",
 		],
 		featured: true,
 		termsOfReference: {
@@ -210,10 +211,11 @@ export const projects: Project[] = [
 	},
 ];
 
+// Keep the legacy getter name; archive membership does not certify completion.
 export function getCompletedProjects() {
 	return sortProjectsByLifecycleDate(
-		projects.filter((p) => getProjectLifecycle(p) === "completed"),
-		"completed",
+		projects.filter((p) => getProjectLifecycle(p) === "archived"),
+		"archived",
 	);
 }
 

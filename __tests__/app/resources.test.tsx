@@ -32,8 +32,12 @@ describe("ResourcesPage", () => {
 			downloadLinks.some(
 				(link) =>
 					link.getAttribute("href") ===
-					"https://www.blessedbeaconcharity.org/documents/beacon-of-blessings-first-project-financial-report-2024.pdf",
+					"/documents/beacon-of-blessings-first-project-financial-report-2024.pdf",
 			),
 		).toBe(true);
+		expect(downloadLinks.some((link) =>
+			link.getAttribute("href") ===
+			"/documents/beacon-of-blessings-certificate-of-incorporation.pdf",
+		)).toBe(true);
 	});
 });

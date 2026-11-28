@@ -14,11 +14,13 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { siteConfig } from "@/data/site";
-import { getProject, getProjectSlugs } from "@/lib/sanity/queries";
+import { publishedAlbumPhotos } from "@/data/albums";
+import { pageMetadata } from "@/lib/metadata";
+import { getAlbum, getProject, getProjectSlugs } from "@/lib/sanity/queries";
 import {
-	formatProjectCompletedAgo,
+	formatProjectArchiveAge,
 	getProjectLifecycle,
+	getVerifiedProjectOutcomes,
 } from "@/lib/project-lifecycle";
 import { cn } from "@/lib/utils";
 
@@ -38,16 +40,26 @@ export async function generateMetadata({
 	const project = await getProject(slug);
 
 	if (!project) {
-		return {
-			title: `Project Not Found | ${siteConfig.name}`,
-		};
+		return pageMetadata({
+			path: `/projects/${encodeURIComponent(slug)}`,
+			title: "Project Not Found",
+			description: "This Beacon of Blessings project could not be found.",
+			noindex: true,
+		});
 	}
 
-	return {
-		title: `${project.title} | ${siteConfig.name}`,
-		description: project.archiveRecord?.summary ?? project.description,
-	};
+	const isArchived = getProjectLifecycle(project) === "archived";
+	const outcomesPending = isArchived && !getVerifiedProjectOutcomes(project).length;
+	return pageMetadata({
+		path: `/projects/${encodeURIComponent(project.slug)}`,
+		title: project.title,
+		description: outcomesPending
+			? `View the archived ${project.title} project. Verified results have not been published.`
+			: (isArchived ? project.archiveRecord?.summary : undefined) ?? project.description,
+	});
 }
+
+export const revalidate = 60;
 
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
 	const { slug } = await params;
@@ -55,8 +67,21 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 	if (!project) notFound();
 
 	const lifecycle = getProjectLifecycle(project);
-	const isArchived = lifecycle === "completed";
+	const isArchived = lifecycle === "archived";
+	const archiveAge = isArchived ? formatProjectArchiveAge(project) : null;
+	const outcomes = isArchived ? getVerifiedProjectOutcomes(project) : [];
+	const outcomesPending = isArchived && !outcomes.length;
+	const outcomesTitle = outcomesPending
+		? "Outcomes Pending"
+		: isArchived ? "Verified Outcomes" : "Project Goals";
 	const archiveRecord = project.archiveRecord;
+	const albumSlug = isArchived
+		? archiveRecord?.galleryHref?.match(/^\/gallery\/([a-z0-9-]+)$/)?.[1]
+		: undefined;
+	const album = albumSlug ? await getAlbum(albumSlug) : null;
+	const galleryHref = publishedAlbumPhotos(album?.photos).length
+		? archiveRecord?.galleryHref
+		: undefined;
 	const terms = project.termsOfReference;
 
 	return (
@@ -78,7 +103,9 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 							{project.title}
 						</h1>
 						<p className="mt-5 text-lg leading-8 text-muted-foreground">
-							{project.description}
+							{outcomesPending
+								? (terms?.purpose ?? "This project is listed in the archive.")
+								: (isArchived ? archiveRecord?.summary : undefined) ?? project.description}
 						</p>
 					</div>
 				</div>
@@ -89,25 +116,26 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 					<div>
 						<Card>
 							<CardHeader>
-								<CardTitle>
-									{isArchived ? "Final Outcomes" : "Project Goals"}
-								</CardTitle>
+								<CardTitle role="heading" aria-level={2}>{outcomesTitle}</CardTitle>
 							</CardHeader>
 							<CardContent>
-								<ul className="space-y-3">
-									{(archiveRecord?.outcomes?.length
-										? archiveRecord.outcomes
-										: project.impact
-									).map((item) => (
-										<li
-											key={item}
-											className="flex gap-3 text-sm leading-6 text-muted-foreground"
-										>
-											<CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#2F7D5A]" />
-											{item}
-										</li>
-									))}
-								</ul>
+								{outcomesPending ? (
+									<p className="text-sm leading-6 text-muted-foreground">
+										Verified results have not been published.
+									</p>
+								) : (
+									<ul className="space-y-3">
+										{(isArchived ? outcomes : project.impact).map((item) => (
+											<li
+												key={item}
+												className="flex gap-3 text-sm leading-6 text-muted-foreground"
+											>
+												{isArchived && <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#2F7D5A]" />}
+												{item}
+											</li>
+										))}
+									</ul>
+								)}
 							</CardContent>
 						</Card>
 
@@ -159,7 +187,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 									) : null}
 									<div className="grid gap-6 md:grid-cols-2">
 										<TorList title="Scope" items={terms.scope} />
-										<TorList title="Timeline" items={terms.timeline} />
+										<TorList title="Planned Timeline" items={terms.timeline} />
 										<TorList
 											title="Responsibilities"
 											items={terms.responsibilities}
@@ -175,7 +203,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 							</Card>
 						) : null}
 
-						{archiveRecord ? (
+						{isArchived && archiveRecord && (archiveRecord.reportUrl || galleryHref) ? (
 							<Card className="mt-8 border-l-4 border-[#2F7D5A]">
 								<CardHeader>
 									<div className="flex items-center gap-2 text-[#256B4B]">
@@ -184,10 +212,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 									</div>
 								</CardHeader>
 								<CardContent>
-									<p className="leading-7 text-muted-foreground">
-										{archiveRecord.summary}
-									</p>
-									<div className="mt-6 flex flex-wrap gap-3">
+									<div className="flex flex-wrap gap-3">
 										{archiveRecord.reportUrl ? (
 											<Link
 												href={archiveRecord.reportUrl}
@@ -200,9 +225,9 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 												View Final Report
 											</Link>
 										) : null}
-										{archiveRecord.galleryHref ? (
+										{galleryHref ? (
 											<Link
-												href={archiveRecord.galleryHref}
+												href={galleryHref}
 												className={buttonVariants({ variant: "outline" })}
 											>
 												View Photos
@@ -223,24 +248,24 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 								<div className="flex items-start gap-3">
 									<Calendar className="mt-0.5 h-4 w-4 text-[#2F7D5A]" />
 									<div>
-										<p className="font-semibold">Timeline</p>
+										<p className="font-semibold">{outcomesPending ? "Scheduled timeline" : "Timeline"}</p>
 										<p className="text-muted-foreground">{project.date}</p>
 									</div>
 								</div>
 								<div className="flex items-start gap-3">
 									<DollarSign className="mt-0.5 h-4 w-4 text-[#2F7D5A]" />
 									<div>
-										<p className="font-semibold">Budget</p>
+										<p className="font-semibold">{outcomesPending ? "Planned budget" : "Budget"}</p>
 										<p className="text-muted-foreground">{project.budget}</p>
 									</div>
 								</div>
-								{isArchived ? (
+								{archiveAge ? (
 									<div className="flex items-start gap-3">
 										<Clock3 className="mt-0.5 h-4 w-4 text-[#2F7D5A]" />
 										<div>
-											<p className="font-semibold">Archived</p>
+											<p className="font-semibold">{project.archiveAfterDate ? "Archive date" : "Scheduled end date"}</p>
 											<p className="text-muted-foreground">
-												{formatProjectCompletedAgo(project)}
+												{archiveAge}
 											</p>
 										</div>
 									</div>
@@ -268,13 +293,12 @@ function TorList({
 			<h2 className="text-sm font-semibold uppercase tracking-wide text-[#256B4B]">
 				{title}
 			</h2>
-			<ul className="mt-3 space-y-2">
+			<ul className="mt-3 list-disc space-y-2 pl-4">
 				{items.map((item) => (
 					<li
 						key={item}
-						className="flex gap-2 text-sm leading-6 text-muted-foreground"
+						className="text-sm leading-6 text-muted-foreground"
 					>
-						<CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#2F7D5A]" />
 						{item}
 					</li>
 				))}

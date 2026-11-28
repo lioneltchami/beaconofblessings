@@ -23,17 +23,15 @@ describe("getResend()", () => {
   it("throws when RESEND_API_KEY is missing", async () => {
     vi.stubEnv("RESEND_API_KEY", "");
 
-    const { getResend } = await import("@/lib/resend");
-    expect(() => getResend()).toThrowError(
-      "RESEND_API_KEY is not set. Add it to your .env.local file.",
-    );
+    const { emailConfig } = await import("@/lib/resend");
+    expect(() => emailConfig()).toThrow(/Resend sender, recipient or API key/);
   });
 
   it("returns a Resend instance when RESEND_API_KEY is set", async () => {
     vi.stubEnv("RESEND_API_KEY", "re_test_fake_key");
 
     const { getResend } = await import("@/lib/resend");
-    const instance = getResend();
+    const instance = getResend("re_fake");
     expect(instance).toBeDefined();
     expect(instance).toHaveProperty("emails");
   });
@@ -42,8 +40,21 @@ describe("getResend()", () => {
     vi.stubEnv("RESEND_API_KEY", "re_test_fake_key");
 
     const { getResend } = await import("@/lib/resend");
-    const first = getResend();
-    const second = getResend();
+    const first = getResend("re_fake");
+    const second = getResend("re_fake");
     expect(first).toBe(second);
+  });
+
+  it("requires explicit contact opt-in plus a configured sender and inbox", async () => {
+    const { contactFormEnabled } = await import("@/lib/resend");
+    vi.stubEnv("RESEND_API_KEY", "re_fake");
+    vi.stubEnv("EMAIL_FROM", "Beacon <donations@example.com>");
+    vi.stubEnv("ORG_EMAIL", "team@example.com");
+    vi.stubEnv("CONTACT_FORM_ENABLED", "");
+    expect(contactFormEnabled()).toBe(false);
+    vi.stubEnv("CONTACT_FORM_ENABLED", "true");
+    expect(contactFormEnabled()).toBe(true);
+    vi.stubEnv("EMAIL_FROM", "onboarding@resend.dev");
+    expect(contactFormEnabled()).toBe(false);
   });
 });

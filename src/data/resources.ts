@@ -1,3 +1,6 @@
+import type { SanityResource } from "@/lib/sanity/types";
+import { siteConfig } from "./site";
+
 export interface Resource {
 	id: string;
 	title: string;
@@ -6,7 +9,7 @@ export interface Resource {
 	fileType: "pdf" | "pptx" | "docx" | "xlsx";
 	fileSize: string;
 	date: string;
-	/** URL to the file — will come from Sanity when CMS is connected */
+	/** Public URL or same-site path to the file. */
 	fileUrl?: string;
 }
 
@@ -156,4 +159,27 @@ export const resources: Resource[] = [
 export function getResourcesByCategory(category: ResourceCategory | "all") {
 	if (category === "all") return resources;
 	return resources.filter((r) => r.category === category);
+}
+
+function normalizeResourceUrl(url?: string): string | undefined {
+	if (!url) return undefined;
+
+	try {
+		const siteOrigin = new URL(siteConfig.url).origin;
+		const parsed = new URL(url, siteOrigin);
+		if (parsed.username || parsed.password) return undefined;
+		if (parsed.origin === siteOrigin && parsed.pathname.startsWith("/documents/")) {
+			return parsed.pathname + parsed.search + parsed.hash;
+		}
+		if (parsed.origin === "https://cdn.sanity.io" && parsed.pathname.startsWith("/files/")) {
+			return parsed.href;
+		}
+	} catch {
+		return undefined;
+	}
+}
+
+export function getResourceUrl(resource: Resource | SanityResource): string | undefined {
+	const assetUrl = "file" in resource ? resource.file?.asset?.url : undefined;
+	return normalizeResourceUrl(assetUrl) ?? normalizeResourceUrl(resource.fileUrl);
 }

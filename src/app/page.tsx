@@ -11,13 +11,22 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { isStockPhoto, StockPhotoLabel } from "@/components/stock-photo-label";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { homePageContent as staticHomePageContent } from "@/data/pages";
+import { siteConfig } from "@/data/site";
 import { programStockImages } from "@/data/stock-images";
+import { pageMetadata } from "@/lib/metadata";
 import { getHomePage, getImpactStats, getPrograms } from "@/lib/sanity/queries";
 import { cn } from "@/lib/utils";
 
 const statIcons = [GraduationCap, MapPin, BookOpen, BadgeCheck];
+
+export const metadata = pageMetadata({
+  path: "/",
+  title: `${siteConfig.name}: ${siteConfig.tagline}`,
+  description: siteConfig.description,
+});
 
 export default async function HomePage() {
   const [content, impactStats, programs] = await Promise.all([
@@ -29,6 +38,7 @@ export default async function HomePage() {
   const primaryHeroImage = content.hero.images?.[0] ?? staticHeroImages[0]!;
   const secondaryHeroImage = content.hero.images?.[1] ?? staticHeroImages[1]!;
   const tertiaryHeroImage = content.hero.images?.[2] ?? staticHeroImages[2]!;
+  const hasStockFieldPhotos = content.fieldMoments.images.some(({ src }) => isStockPhoto(src));
 
   return (
     <main>
@@ -84,6 +94,7 @@ export default async function HomePage() {
                   sizes="(min-width: 1024px) 44vw, 100vw"
                   className="object-cover"
                 />
+                <StockPhotoLabel src={primaryHeroImage.src} />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#21352B]/80 via-[#21352B]/10 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-6 text-white">
                   <p className="text-sm font-semibold uppercase tracking-widest text-[#F5D060]">
@@ -105,6 +116,7 @@ export default async function HomePage() {
                     sizes="(min-width: 1024px) 24vw, 100vw"
                     className="object-cover"
                   />
+                  <StockPhotoLabel src={secondaryHeroImage.src} />
                 </div>
                 <div className="relative min-h-[205px] overflow-hidden rounded-lg bg-[#21352B]">
                   <Image
@@ -115,6 +127,7 @@ export default async function HomePage() {
                     sizes="(min-width: 1024px) 24vw, 100vw"
                     className="object-cover"
                   />
+                  <StockPhotoLabel src={tertiaryHeroImage.src} />
                 </div>
               </div>
             </div>
@@ -172,13 +185,15 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:items-end">
           <div>
             <p className="text-sm font-semibold uppercase tracking-widest text-[#E8A825]">
-              {content.fieldMoments.eyebrow}
+              {hasStockFieldPhotos ? "Education in context" : content.fieldMoments.eyebrow}
             </p>
             <h2 className="mt-2 font-heading text-4xl tracking-tight">
-              {content.fieldMoments.title}
+              {hasStockFieldPhotos ? "What school support can look like" : content.fieldMoments.title}
             </h2>
             <p className="mt-5 leading-7 text-white/75">
-              {content.fieldMoments.body}
+              {hasStockFieldPhotos
+                ? "These stock photos illustrate school life. They do not show Beacon projects or participants."
+                : content.fieldMoments.body}
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -197,6 +212,7 @@ export default async function HomePage() {
                   sizes="(min-width: 1024px) 34vw, 100vw"
                   className="object-cover"
                 />
+                <StockPhotoLabel src={moment.src} />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1F5E43]/80 via-transparent to-transparent" />
                 <figcaption className="absolute inset-x-0 bottom-0 p-4 text-sm font-semibold">
                   {moment.title}
@@ -237,6 +253,7 @@ export default async function HomePage() {
                       sizes="(min-width: 1024px) 28vw, 100vw"
                       className="object-cover"
                     />
+                    <StockPhotoLabel src={image.src} />
                   </div>
                   <div className="flex flex-1 flex-col p-6">
                     <span className="w-fit rounded-full bg-[#2F7D5A]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[#256B4B]">
@@ -305,6 +322,7 @@ export default async function HomePage() {
                 sizes="(min-width: 1024px) 52vw, 100vw"
                 className="object-cover"
               />
+              <StockPhotoLabel src={content.giftSection.image.src} />
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               {content.giftSection.gifts.map((gift) => (
@@ -347,6 +365,7 @@ export default async function HomePage() {
                 sizes="(min-width: 1024px) 24vw, 100vw"
                 className="object-cover"
               />
+              <StockPhotoLabel src={content.finalCta.image.src} />
             </div>
             <div className="rounded-lg bg-white p-6 text-[#21352B]">
               <HeartHandshake className="h-8 w-8 text-[#9A6A12]" />

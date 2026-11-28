@@ -2,6 +2,10 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ContactForm } from "@/components/contact-form";
+import { submitContactForm } from "@/app/actions/contact";
+
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
+vi.mock("@/app/actions/contact", () => ({ submitContactForm: vi.fn() }));
 
 // Helper to fill all required fields using fireEvent (synchronous, no timer dependencies)
 function fillFormSync() {
@@ -29,6 +33,9 @@ function submitForm() {
 describe("ContactForm", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    vi.mocked(submitContactForm).mockImplementation(() =>
+      new Promise((resolve) => setTimeout(() => resolve({ success: true }), 1000)),
+    );
   });
 
   afterEach(() => {
@@ -83,6 +90,15 @@ describe("ContactForm", () => {
     expect(screen.getByText(/message sent!/i)).toBeInTheDocument();
     expect(screen.getByText(/thank you for reaching out/i)).toBeInTheDocument();
   }, 10_000);
+
+  it("leaves the message intact when the server cannot confirm sending", async () => {
+    vi.mocked(submitContactForm).mockResolvedValueOnce({ success: false, error: "Could not send." });
+    render(<ContactForm />);
+    fillFormSync();
+    await act(async () => submitForm());
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not send.");
+    expect(screen.getByLabelText(/^message/i)).toHaveValue("Test message");
+  });
 
   it("shows 'Send Another Message' button in the success state", async () => {
     render(<ContactForm />);

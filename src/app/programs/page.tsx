@@ -10,21 +10,22 @@ import {
 	ShieldCheck,
 	Users,
 } from "lucide-react";
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { StockPhotoLabel } from "@/components/stock-photo-label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { programsPageContent as staticProgramsPageContent } from "@/data/pages";
-import { siteConfig } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
 import { programStockImages } from "@/data/stock-images";
 import { getPrograms, getProgramsPage } from "@/lib/sanity/queries";
 
-export const metadata: Metadata = {
-	title: `Programs | ${siteConfig.name}`,
+export const metadata = pageMetadata({
+	path: "/programs",
+	title: "Programs",
 	description:
 		"Explore Beacon of Blessings programs that keep children in school through supplies, scholarships, digital access, and accountable donor stewardship.",
-};
+});
 
 const iconByKey = {
 	book: BookOpenCheck,
@@ -71,6 +72,7 @@ export default async function ProgramsPage() {
 								sizes="(min-width: 1024px) 32vw, 100vw"
 								className="object-cover"
 							/>
+							<StockPhotoLabel src={heroImages[0]!.src} />
 						</div>
 						<div className="grid gap-4">
 							<div className="relative min-h-[170px] overflow-hidden rounded-lg bg-[#21352B]">
@@ -81,6 +83,7 @@ export default async function ProgramsPage() {
 									sizes="(min-width: 1024px) 22vw, 100vw"
 									className="object-cover"
 								/>
+								<StockPhotoLabel src={heroImages[1]!.src} />
 							</div>
 							<div className="relative min-h-[170px] overflow-hidden rounded-lg bg-[#21352B]">
 								<Image
@@ -90,6 +93,7 @@ export default async function ProgramsPage() {
 									sizes="(min-width: 1024px) 22vw, 100vw"
 									className="object-cover"
 								/>
+								<StockPhotoLabel src={heroImages[2]!.src} />
 							</div>
 						</div>
 					</div>
@@ -189,6 +193,7 @@ export default async function ProgramsPage() {
 											sizes="(min-width: 1024px) 28vw, 100vw"
 											className="object-cover"
 										/>
+										<StockPhotoLabel src={image.src} />
 									</div>
 									<CardHeader>
 										<div className="flex items-start justify-between gap-3">

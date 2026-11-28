@@ -1,16 +1,16 @@
 import { ArrowRight, Mail, RotateCcw } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card, CardContent } from "@/components/ui/card";
-import { siteConfig } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/donate/cancel",
   title: "Donation Cancelled",
-  description:
-    "Your donation was cancelled. You can try again anytime or contact us for help.",
-};
+  description: "You left Stripe Checkout. Check your payment status before trying again.",
+  noindex: true,
+});
 
 export default function DonateCancelPage() {
   return (
@@ -34,20 +34,10 @@ export default function DonateCancelPage() {
           <CardContent className="space-y-3 pt-2">
             <div className="rounded-lg bg-[#2D3A6E]/5 p-4">
               <p className="text-sm font-medium text-[#2D3A6E]">
-                No charges were made to your account. If you experienced any
-                issues, please do not hesitate to reach out.
+                You left Stripe Checkout. This page cannot confirm whether a
+                payment was made. Check your Stripe confirmation before trying again.
               </p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Contact us at{" "}
-              <a
-                href={`mailto:${siteConfig.email}`}
-                className="text-primary underline underline-offset-2"
-              >
-                {siteConfig.email}
-              </a>{" "}
-              for any questions.
-            </p>
           </CardContent>
         </Card>
 

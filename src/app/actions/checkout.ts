@@ -1,28 +1,76 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import type Stripe from "stripe";
+import { allowSubmission, formText, isEmailAddress, submissionHash } from "@/lib/public-form";
 import { getProgram } from "@/lib/sanity/queries";
-import { getStripe } from "@/lib/stripe";
-
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { checkoutOrigin, getStripe } from "@/lib/stripe";
 
 export async function createCheckoutSession(formData: FormData) {
-  const amount = Number(formData.get("amount"));
-  const frequencyValue = formData.get("frequency");
-  const frequency =
-    frequencyValue === "monthly" || frequencyValue === "one-time"
-      ? frequencyValue
-      : "one-time";
-  const donorName = String(formData.get("donorName") ?? "").trim();
-  const donorEmail = String(formData.get("donorEmail") ?? "").trim();
-  const programSlug = String(formData.get("programSlug") ?? "");
-  const program = programSlug ? await getProgram(programSlug) : null;
+  const amount = formText(formData, "amount", 9);
+  const frequency = formText(formData, "frequency", 8);
+  const donorName = formText(formData, "donorName", 120);
+  const donorEmail = formText(formData, "donorEmail", 254);
+  const programSlug = formText(formData, "programSlug", 96);
+  const attempt = formText(formData, "attempt", 36);
 
-  if (!amount || amount < 1 || amount > 999999) {
-    throw new Error("Invalid donation amount");
+  if (!amount || !/^\d{1,6}(?:\.\d{1,2})?$/.test(amount) ||
+    Number(amount) < 1 || Number(amount) > 999999) {
+    return { error: "Enter a donation amount between $1 and $999,999." };
+  }
+  if (frequency !== "monthly" && frequency !== "one-time") {
+    return { error: "Choose a valid donation frequency." };
+  }
+  if (donorEmail === null || (donorEmail && !isEmailAddress(donorEmail))) {
+    return { error: "Enter a valid email address or leave it blank." };
+  }
+  if (donorName === null || /\p{Cc}/u.test(donorName) ||
+    programSlug === null || (programSlug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(programSlug)) ||
+    !attempt || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(attempt) ||
+    formText(formData, "website", 200) !== "") {
+    return { error: "Check your donation details and try again." };
   }
 
-  const stripe = getStripe();
+  let origin: string;
+  try {
+    origin = checkoutOrigin();
+  } catch {
+    return { error: "Online donations are currently unavailable." };
+  }
+  if (!await allowSubmission("donate")) {
+    return { error: "Too many attempts. Please try again later." };
+  }
+
+  let url: string | null;
+  try {
+    const program = programSlug ? await getProgram(programSlug) : null;
+    if (programSlug && !program) {
+      return { error: "That program is no longer available for designated gifts." };
+    }
+    const stripe = getStripe();
+    const session = await stripe.checkout.sessions.create(
+      checkoutParams({ amount: Number(amount), frequency, donorName, donorEmail, program, origin }),
+      { idempotencyKey: `donation-checkout/${submissionHash([attempt, String(Number(amount)), frequency, donorName, donorEmail, programSlug])}` },
+    );
+    url = session.url;
+  } catch {
+    console.error("[checkout] Unable to create Stripe Checkout Session");
+    return { error: "We couldn't open secure checkout. Please try again." };
+  }
+  if (!url) return { error: "We couldn't open secure checkout. Please try again." };
+  redirect(url);
+}
+
+function checkoutParams({
+  amount, frequency, donorName, donorEmail, program, origin,
+}: {
+  amount: number;
+  frequency: "monthly" | "one-time";
+  donorName: string;
+  donorEmail: string;
+  program: Awaited<ReturnType<typeof getProgram>>;
+  origin: string;
+}): Stripe.Checkout.SessionCreateParams {
   const mode = frequency === "monthly" ? "subscription" : "payment";
   const amountCents = Math.round(amount * 100);
   const metadata = {
@@ -35,7 +83,7 @@ export async function createCheckoutSession(formData: FormData) {
     ...(program
       ? {
           programSlug: program.slug,
-          programName: program.title,
+          programName: program.title.slice(0, 500),
         }
       : {}),
   };
@@ -46,7 +94,7 @@ export async function createCheckoutSession(formData: FormData) {
     .filter(Boolean)
     .join(" - ");
 
-  const session = await stripe.checkout.sessions.create({
+  return {
     mode,
     customer_email: donorEmail || undefined,
     submit_type: "donate",
@@ -79,7 +127,6 @@ export async function createCheckoutSession(formData: FormData) {
             },
           },
           payment_intent_data: {
-            receipt_email: donorEmail || undefined,
             metadata,
           },
         }
@@ -89,13 +136,7 @@ export async function createCheckoutSession(formData: FormData) {
             metadata,
           },
         }),
-    success_url: `${BASE_URL}/donate/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${BASE_URL}/donate/cancel`,
-  });
-
-  if (!session.url) {
-    throw new Error("Stripe did not return a checkout URL");
-  }
-
-  redirect(session.url);
+    success_url: `${origin}/donate/success?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/donate/cancel`,
+  };
 }

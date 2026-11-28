@@ -15,9 +15,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   type Resource,
   type ResourceCategory,
+  getResourceUrl,
   resourceCategories,
 } from "@/data/resources";
-import { siteConfig } from "@/data/site";
 import type { SanityResource } from "@/lib/sanity/types";
 import { cn } from "@/lib/utils";
 
@@ -53,31 +53,6 @@ function formatDate(dateStr: string): string {
 
 interface ResourceListProps {
   resources: Array<Resource | SanityResource>;
-}
-
-function getResourceUrl(resource: Resource | SanityResource): string | undefined {
-  const fileUrl =
-    "file" in resource ? resource.file?.asset?.url : undefined;
-  return normalizeResourceUrl(fileUrl ?? resource.fileUrl);
-}
-
-function normalizeResourceUrl(url?: string): string | undefined {
-  if (!url) return undefined;
-
-  try {
-    const siteOrigin = new URL(siteConfig.url).origin;
-    const parsed = new URL(url, siteOrigin);
-    const isSanityFile =
-      parsed.protocol === "https:" &&
-      parsed.hostname === "cdn.sanity.io" &&
-      parsed.pathname.startsWith("/files/");
-    const isSameOrigin =
-      parsed.origin === siteOrigin && parsed.pathname.startsWith("/documents/");
-
-    return isSanityFile || isSameOrigin ? parsed.toString() : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 export function ResourceList({ resources }: ResourceListProps) {

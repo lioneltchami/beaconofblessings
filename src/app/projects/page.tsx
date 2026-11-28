@@ -1,48 +1,51 @@
 import {
   Calendar,
   CheckCircle2,
-  Clock3,
   DollarSign,
   Heart,
   MapPin,
   TrendingUp,
   Users,
 } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { siteConfig } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
 import {
   getCompletedProjects,
   getCurrentProjects,
   getProjectsPage,
   getUpcomingProjects,
 } from "@/lib/sanity/queries";
-import { formatProjectCompletedAgo } from "@/lib/project-lifecycle";
+import { formatProjectArchiveAge, getVerifiedProjectOutcomes } from "@/lib/project-lifecycle";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: `Our Projects | ${siteConfig.name}`,
-  description: `Explore the educational projects of ${siteConfig.name} -- from school supplies drives to digital learning initiatives, see how we are transforming communities in Nigeria.`,
-};
+export const metadata = pageMetadata({
+  path: "/projects",
+  title: "Our Projects",
+  description: "Explore Beacon of Blessings' current and upcoming education projects in Nigeria, and browse verified results in the project archive.",
+});
 
 const iconByKey = {
   map: MapPin,
   money: DollarSign,
-  trend: TrendingUp,
   users: Users,
 } as const;
 
+export const revalidate = 60;
+
 export default async function ProjectsPage() {
-  const [content, completedProjects, currentProjects, upcomingProjects] = await Promise.all([
+  const [content, archivedProjects, currentProjects, upcomingProjects] = await Promise.all([
     getProjectsPage(),
     getCompletedProjects(),
     getCurrentProjects(),
     getUpcomingProjects(),
   ]);
+  const metrics = content.metrics.filter(
+    ({ label }) => !/^completed projects?$|^children equipped$/i.test(label.trim()),
+  );
 
   return (
     <main className="flex flex-col">
@@ -85,8 +88,8 @@ export default async function ProjectsPage() {
 
       {/* Impact Stats */}
       <section className="bg-[#EAF6EF] py-12 sm:py-16">
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-6 px-4 md:grid-cols-4">
-          {content.metrics.map((stat) => {
+        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-6 px-4 md:grid-cols-3">
+          {metrics.map((stat) => {
             const Icon =
               iconByKey[stat.iconKey as keyof typeof iconByKey] ?? Users;
             return (
@@ -173,15 +176,12 @@ export default async function ProjectsPage() {
         </div>
       </section>
 
-      {/* Completed Projects */}
+      {/* Archived Projects */}
       <section id="project-archive" className="scroll-mt-24 bg-[#FAF6F1] py-16 sm:py-20">
         <div className="mx-auto max-w-5xl px-4">
           <h2 className="font-heading text-3xl font-bold tracking-tight text-[#256B4B]">
-            {content.completedIntro.title}
+            Project Archive
           </h2>
-          <p className="mt-2 text-muted-foreground">
-            {content.completedIntro.body}
-          </p>
           <Link
             href="/projects/archive"
             className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#256B4B] hover:text-[#1F5E43]"
@@ -190,61 +190,59 @@ export default async function ProjectsPage() {
           </Link>
           <Separator className="my-8" />
           <div className="space-y-8">
-            {completedProjects.map((project) => (
-              <Card
-                key={project.slug}
-                className="card-interactive border-l-4 border-primary"
-              >
-                <CardHeader>
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <CardTitle className="text-xl">{project.title}</CardTitle>
-                      <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5" />
-                          {project.date}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-primary">
-                          <Clock3 className="h-3.5 w-3.5" />
-                          {formatProjectCompletedAgo(project)}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <DollarSign className="h-3.5 w-3.5" />
-                          {project.budget}
-                        </span>
+            {archivedProjects.map((project) => {
+              const outcomes = getVerifiedProjectOutcomes(project);
+              const archiveAge = formatProjectArchiveAge(project);
+              return (
+                <Card
+                  key={project.slug}
+                  className="card-interactive border-l-4 border-primary"
+                >
+                  <CardHeader>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <CardTitle className="text-xl">{project.title}</CardTitle>
+                        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                          <span className="inline-flex items-center gap-1">
+                            <Calendar className="h-3.5 w-3.5" />
+                            {project.date}
+                          </span>
+                          {archiveAge && (
+                            <span>{project.archiveAfterDate ? "Archive date" : "Scheduled end date"}: {archiveAge}</span>
+                          )}
+                        </div>
                       </div>
+                      <Badge className="shrink-0 border-primary/20 bg-primary/10 text-primary">
+                        {outcomes.length ? "Verified outcomes" : "Outcomes pending"}
+                      </Badge>
                     </div>
-                    <Badge className="shrink-0 border-primary/20 bg-primary/10 text-primary">
-                      Completed
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">{project.description}</p>
-                  <Separator className="my-5" />
-                  <h4 className="mb-3 text-sm font-semibold text-[#256B4B]">
-                    Impact
-                  </h4>
-                  <ul className="space-y-2">
-                    {project.impact.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2 text-sm text-muted-foreground"
-                      >
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    href={`/projects/${project.slug}`}
-                    className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#256B4B] hover:text-[#1F5E43]"
-                  >
-                    View archive record
-                  </Link>
-                </CardContent>
-              </Card>
-            ))}
+                  </CardHeader>
+                  <CardContent>
+                    {outcomes.length > 0 ? (
+                      <ul className="space-y-2">
+                        {outcomes.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-2 text-sm text-muted-foreground"
+                          >
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-muted-foreground">Verified results have not been published.</p>
+                    )}
+                    <Link
+                      href={`/projects/${project.slug}`}
+                      className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#256B4B] hover:text-[#1F5E43]"
+                    >
+                      {outcomes.length ? "View archive record" : "View project details"}
+                    </Link>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </div>
       </section>

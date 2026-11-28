@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import ProjectsPage from "@/app/projects/page";
 import { projectsPageContent } from "@/data/pages";
@@ -28,11 +28,11 @@ describe("ProjectsPage", () => {
 		).toBeInTheDocument();
 	});
 
-	it("renders the completed project title", async () => {
+	it("renders archived project titles", async () => {
 		const result = await ProjectsPage();
 		render(result);
-		const completed = getCompletedProjects();
-		for (const project of completed) {
+		const archived = getCompletedProjects();
+		for (const project of archived) {
 			expect(screen.getByText(project.title)).toBeInTheDocument();
 		}
 	});
@@ -44,7 +44,6 @@ describe("ProjectsPage", () => {
 		for (const project of upcoming) {
 			expect(screen.getByText(project.title)).toBeInTheDocument();
 		}
-		expect(screen.getByText(/youth bible distribution outreach/i)).toBeInTheDocument();
 	});
 
 	it("renders the current project titles", async () => {
@@ -84,12 +83,23 @@ describe("ProjectsPage", () => {
 		).toHaveAttribute("href", "/projects/archive");
 	});
 
-	it("renders completed projects with a relative completion age", async () => {
+	it("labels the relative age as the archive date", async () => {
 		const result = await ProjectsPage();
 		render(result);
-		expect(document.body.textContent).toMatch(
-			/last year|year ago|years ago|month ago|months ago/i,
-		);
+		expect(screen.getAllByText(/archive date: .+ ago|archive date: last/i).length).toBeGreaterThan(0);
+	});
+
+	it("does not present the Bible outreach plan as impact after its archive date", async () => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		vi.setSystemTime(new Date("2026-11-27T12:00:00Z"));
+		try {
+			render(await ProjectsPage());
+			const card = screen.getByText("Youth Bible Distribution Outreach").closest<HTMLElement>('[data-slot="card"]')!;
+			expect(within(card).getByText("Outcomes pending")).toBeInTheDocument();
+			expect(within(card).queryByText(/purchase bibles for/i)).not.toBeInTheDocument();
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it("renders Upcoming Projects section heading", async () => {
@@ -108,17 +118,19 @@ describe("ProjectsPage", () => {
 		).toBeInTheDocument();
 	});
 
-	it("renders impact stat: 92+ children equipped", async () => {
+	it("reports purchases rather than a count of children equipped", async () => {
 		const result = await ProjectsPage();
 		render(result);
-		expect(screen.getByText("92+")).toBeInTheDocument();
-		expect(screen.getByText("Children Equipped")).toBeInTheDocument();
+		expect(screen.getByText("92")).toBeInTheDocument();
+		expect(screen.getByText("School Bags Purchased")).toBeInTheDocument();
+		expect(screen.queryByText("Completed Project")).not.toBeInTheDocument();
 	});
 
 	it("renders impact stat from the first project financial report", async () => {
 		const result = await ProjectsPage();
 		render(result);
-		expect(screen.getAllByText("N1,372,200").length).toBeGreaterThan(0);
+		expect(screen.getByText("N1,372,200")).toBeInTheDocument();
+		expect(screen.getByText(/N1,372,200 received and N1,372,200 spent/i)).toBeInTheDocument();
 		expect(screen.getByText("Invested")).toBeInTheDocument();
 	});
 

@@ -1,6 +1,7 @@
 import { ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
+import { getPublicPhone } from "@/data/site";
 import { getSiteSettings } from "@/lib/sanity/queries";
 
 export async function Footer() {
@@ -8,6 +9,7 @@ export async function Footer() {
   const navLinks = siteConfig.navLinks ?? [];
   const footerTrustLinks = siteConfig.footerTrustLinks ?? [];
   const socialLinks = siteConfig.socialLinks ?? [];
+  const phone = getPublicPhone(siteConfig.phone);
 
   return (
     <footer className="text-white">
@@ -121,15 +123,17 @@ export async function Footer() {
                     {siteConfig.email}
                   </a>
                 </li>
-                <li className="flex items-start gap-3">
-                  <Phone className="mt-0.5 size-4 shrink-0 text-[#E8A825]/70" />
-                  <a
-                    href={`tel:${siteConfig.phone.replace(/[\s()]/g, "")}`}
-                    className="text-sm text-white/75 transition-colors hover:text-white"
-                  >
-                    {siteConfig.phone}
-                  </a>
-                </li>
+                {phone && (
+                  <li className="flex items-start gap-3">
+                    <Phone className="mt-0.5 size-4 shrink-0 text-[#E8A825]/70" />
+                    <a
+                      href={phone.href}
+                      className="text-sm text-white/75 transition-colors hover:text-white"
+                    >
+                      {phone.label}
+                    </a>
+                  </li>
+                )}
                 <li className="flex items-start gap-3">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-[#E8A825]/70" />
                   <span className="text-sm text-white/75">

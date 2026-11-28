@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import { Separator } from "@/components/ui/separator";
 import { siteConfig } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/privacy",
   title: "Privacy Policy",
   description: `Privacy Policy for ${siteConfig.name}. Learn how we collect, use, and protect your personal information.`,
-};
+});
 
 const lastUpdated = "March 2026";
 

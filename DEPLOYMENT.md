@@ -1,9 +1,9 @@
 # Beacon of Blessings — Deployment & Go-Live Guide
 
-This document is the single source of truth for everything you need to do manually
-to take the Beacon of Blessings website from the current state to fully live at
-https://www.blessedbeaconcharity.org. Follow the parts in order. Each part includes the
-exact URLs, exact steps, and what you should see when each step is complete.
+**Historical Vercel guide.** For the Netlify relaunch, use the
+[Netlify migration runbook](docs/netlify-migration.md). The instructions below
+describe the previous hosting setup and are retained for rollback reference.
+Do not run the deployment, environment, or DNS steps for the Netlify release.
 
 **Time estimate:** 3–5 hours to complete everything the first time through,
 plus up to 48 hours for DNS propagation (Part 7) and domain verification emails.

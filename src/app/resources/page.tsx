@@ -1,17 +1,17 @@
 import { ArrowRight, BadgeCheck, CalendarClock } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ResourceList } from "@/components/resource-list";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
-import { siteConfig } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
 import { getResources, getResourcesPage } from "@/lib/sanity/queries";
+import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: `Resources & Documents | ${siteConfig.name}`,
-  description: `Review public resources, document placeholders, reports, and organizational policies from ${siteConfig.name}. We believe in clear transparency.`,
-};
+export const metadata = pageMetadata({
+  path: "/resources",
+  title: "Resources & Documents",
+  description: "Find Beacon of Blessings' incorporation certificate, financial reports, and public governance documents.",
+});
 
 export default async function ResourcesPage() {
   const [content, resources] = await Promise.all([
@@ -81,8 +81,8 @@ export default async function ResourcesPage() {
                   Project Timeline
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  See active, upcoming, and completed projects in one place. Past
-                  projects update automatically from the project calendar.
+                  See current and upcoming projects, and browse past projects
+                  with verified outcomes and reports where available.
                 </p>
               </div>
             </div>

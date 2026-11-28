@@ -9,17 +9,17 @@ import {
 	ShieldCheck,
 	Users,
 } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { siteConfig } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
 import { getTransparencyPage } from "@/lib/sanity/queries";
 
-export const metadata: Metadata = {
-	title: `Transparency | ${siteConfig.name}`,
+export const metadata = pageMetadata({
+	path: "/transparency",
+	title: "Transparency",
 	description:
-		"Review Beacon of Blessings governance, registration placeholders, donation use, policies, and financial document links.",
-};
+		"Review Beacon of Blessings' registration, governance, financial reports, and how it uses donations.",
+});
 
 export default async function TransparencyPage() {
 	const content = await getTransparencyPage();

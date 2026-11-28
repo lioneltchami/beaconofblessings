@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import { Separator } from "@/components/ui/separator";
 import { siteConfig } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+	path: "/terms",
 	title: "Terms of Service",
 	description: `Terms of Service for ${siteConfig.name}. Please read these terms carefully before using our website.`,
-};
+});
 
 const lastUpdated = "March 2026";
 

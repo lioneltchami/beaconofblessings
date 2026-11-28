@@ -1,0 +1,12 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_PUBLIC_NETLIFY_CONTEXT = "preview"
+
+[context.production.environment]
+  NEXT_PUBLIC_NETLIFY_CONTEXT = "production"

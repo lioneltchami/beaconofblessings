@@ -17,8 +17,9 @@ export const projectArchiveRecord = {
     },
     {
       name: "outcomes",
-      title: "Final Outcomes",
+      title: "Verified Outcomes",
       type: "array",
+      description: "Use only results supported by reviewed evidence. Leave blank while outcomes are pending; do not copy planned targets.",
       of: [{ type: "string" }],
     },
     {

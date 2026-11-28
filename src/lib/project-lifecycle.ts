@@ -1,8 +1,8 @@
-export type ProjectLifecycleStatus = "completed" | "current" | "upcoming";
+export type ProjectLifecycleStatus = "archived" | "current" | "upcoming";
 export type ProjectLifecycleMode = "auto" | "manual";
 
 export interface ProjectLifecycleFields {
-	status?: ProjectLifecycleStatus;
+	status?: "completed" | "current" | "upcoming";
 	lifecycleMode?: ProjectLifecycleMode;
 	startDate?: string;
 	endDate?: string;
@@ -41,7 +41,7 @@ function inferEndDate(project: ProjectLifecycleFields): Date | null {
 }
 
 function getFallbackStatus(project: ProjectLifecycleFields): ProjectLifecycleStatus {
-	return project.status ?? fallbackStatus;
+	return project.status === "completed" ? "archived" : (project.status ?? fallbackStatus);
 }
 
 export function getProjectLifecycle(
@@ -59,34 +59,32 @@ export function getProjectLifecycle(
 	const currentTime = now.getTime();
 
 	if (startDate && currentTime < startDate.getTime()) return "upcoming";
-	if (archiveDate && currentTime > archiveDate.getTime()) return "completed";
+	if (archiveDate && currentTime > archiveDate.getTime()) return "archived";
 	if (startDate && currentTime >= startDate.getTime()) return "current";
 
 	return getFallbackStatus(project);
 }
 
-export function formatProjectCompletedAgo(
+export function getVerifiedProjectOutcomes(project: {
+	archiveRecord?: { outcomes?: string[] | null } | null;
+}): string[] {
+	return project.archiveRecord?.outcomes?.filter((outcome) => outcome.trim()) ?? [];
+}
+
+export function formatProjectArchiveAge(
 	project: ProjectLifecycleFields,
 	now = new Date(),
-): string {
-	const completedDate = inferEndDate(project);
-	if (!completedDate) return "Completed";
+): string | null {
+	const date = parseDate(project.archiveAfterDate, "end")
+		?? parseDate(project.endDate, "end");
+	if (!date || date.getTime() >= now.getTime()) return null;
 
-	const elapsedMs = now.getTime() - completedDate.getTime();
-	if (elapsedMs < 0) return "Completed";
-
-	const dayMs = 24 * 60 * 60 * 1000;
-	const elapsedDays = Math.floor(elapsedMs / dayMs);
+	const day = 86_400_000;
+	const days = Math.floor(now.getTime() / day) - Math.floor(date.getTime() / day);
 	const formatter = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-
-	if (elapsedDays < 1) return "Completed today";
-	if (elapsedDays < 60) return formatter.format(-elapsedDays, "day");
-
-	const elapsedMonths = Math.floor(elapsedDays / 30);
-	if (elapsedMonths < 24) return formatter.format(-elapsedMonths, "month");
-
-	const elapsedYears = Math.floor(elapsedDays / 365);
-	return formatter.format(-elapsedYears, "year");
+	if (days < 60) return formatter.format(-days, "day");
+	if (days < 730) return formatter.format(-Math.floor(days / 30), "month");
+	return formatter.format(-Math.floor(days / 365), "year");
 }
 
 export function sortProjectsByLifecycleDate<T extends ProjectLifecycleFields>(
@@ -95,18 +93,18 @@ export function sortProjectsByLifecycleDate<T extends ProjectLifecycleFields>(
 ): T[] {
 	return [...projects].sort((a, b) => {
 		const aDate = parseDate(
-			status === "completed"
+			status === "archived"
 				? (a.archiveAfterDate ?? a.endDate)
 				: a.startDate,
-			status === "completed" ? "end" : "start",
+			status === "archived" ? "end" : "start",
 		)
 			?? inferEndDate(a)
 			?? parseDate(a.startDate, "start");
 		const bDate = parseDate(
-			status === "completed"
+			status === "archived"
 				? (b.archiveAfterDate ?? b.endDate)
 				: b.startDate,
-			status === "completed" ? "end" : "start",
+			status === "archived" ? "end" : "start",
 		)
 			?? inferEndDate(b)
 			?? parseDate(b.startDate, "start");
@@ -114,6 +112,6 @@ export function sortProjectsByLifecycleDate<T extends ProjectLifecycleFields>(
 		const aTime = aDate?.getTime() ?? 0;
 		const bTime = bDate?.getTime() ?? 0;
 
-		return status === "completed" ? bTime - aTime : aTime - bTime;
+		return status === "archived" ? bTime - aTime : aTime - bTime;
 	});
 }

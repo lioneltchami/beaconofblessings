@@ -1,10 +1,9 @@
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { DM_Serif_Display, Inter } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { siteConfig } from "@/data/site";
+import { siteOrigin } from "@/lib/metadata";
 import "./globals.css";
 
 const inter = Inter({
@@ -21,43 +20,12 @@ const dmSerif = DM_Serif_Display({
 });
 
 export const metadata: Metadata = {
-	metadataBase: new URL(
-		process.env.NEXT_PUBLIC_SITE_URL || siteConfig.url,
-	),
+	metadataBase: new URL(siteOrigin),
 	title: {
 		default: "Beacon of Blessings — Illuminating Futures Through Education",
 		template: "%s | Beacon of Blessings",
 	},
-	description:
-		"Beacon of Blessings Charity Initiative transforms lives through educational support for vulnerable communities in Nigeria. Join us in making a difference.",
-	keywords: [
-		"charity",
-		"non-profit",
-		"education",
-		"Nigeria",
-		"Beacon of Blessings",
-		"school supplies",
-		"donate",
-	],
-	openGraph: {
-		type: "website",
-		locale: "en_US",
-		siteName: "Beacon of Blessings",
-		title: "Beacon of Blessings",
-		description:
-			"Educational support for vulnerable communities in Nigeria through supplies, scholarships, digital learning, and local partnerships.",
-		url: "/",
-	},
-	twitter: {
-		card: "summary_large_image",
-	},
-	robots: {
-		index: true,
-		follow: true,
-	},
-	alternates: {
-		canonical: "/",
-	},
+	description: siteConfig.description,
 };
 
 const organizationJsonLd = {
@@ -65,10 +33,9 @@ const organizationJsonLd = {
 	"@type": "NGO",
 	name: siteConfig.legalName,
 	alternateName: siteConfig.name,
-	url: siteConfig.url,
+	url: siteOrigin,
 	description: siteConfig.description,
 	email: siteConfig.email,
-	telephone: siteConfig.phone,
 	foundingDate: `${siteConfig.founded}`,
 	address: {
 		"@type": "PostalAddress",
@@ -108,8 +75,6 @@ export default function RootLayout({
 				<Header />
 				<main className="pt-16">{children}</main>
 				<Footer />
-				<Analytics />
-				<SpeedInsights />
 			</body>
 		</html>
 	);

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { AlbumPhotoGrid } from "@/components/album-photo-grid";
 
@@ -7,7 +7,6 @@ describe("AlbumPhotoGrid", () => {
     render(
       <AlbumPhotoGrid
         albumTitle="School Supplies Drive"
-        albumCategory="Education"
         photos={[
           {
             id: "photo-1",
@@ -32,20 +31,20 @@ describe("AlbumPhotoGrid", () => {
         "https://cdn.sanity.io/images/project/production/photo.jpg",
       ),
     );
+    fireEvent.click(screen.getByRole("button", { name: /view photo/i }));
+    expect(within(screen.getByRole("dialog")).getByRole("img")).toHaveAttribute("src", image.getAttribute("src"));
   });
 
-  it("falls back to the branded placeholder when no image is present", () => {
+  it("does not offer a photo control when no image is present", () => {
     render(
       <AlbumPhotoGrid
         albumTitle="School Supplies Drive"
-        albumCategory="Education"
         photos={[{ id: "photo-1", title: "Notebook distribution" }]}
       />,
     );
 
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "View photo: Notebook distribution" }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByText(/no photos have been published/i)).toBeInTheDocument();
   });
 });

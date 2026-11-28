@@ -33,7 +33,10 @@ const nextConfig: NextConfig = {
 		return [
 			{
 				source: "/(.*)",
-				headers: securityHeaders,
+				headers:
+					process.env.NEXT_PUBLIC_NETLIFY_CONTEXT === "preview"
+						? [...securityHeaders, { key: "X-Robots-Tag", value: "noindex" }]
+						: securityHeaders,
 			},
 		];
 	},

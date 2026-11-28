@@ -1,7 +1,17 @@
+import type { SanityImage } from "@/lib/sanity/types";
+
 export interface AlbumPhoto {
   id: string;
   title: string;
   description?: string;
+  image?: SanityImage;
+}
+
+export function publishedAlbumPhotos(photos?: AlbumPhoto[] | null) {
+  return (photos ?? []).flatMap((photo) => {
+    const src = photo.image?.asset?.url?.trim();
+    return src ? [{ ...photo, src }] : [];
+  });
 }
 
 export interface Album {

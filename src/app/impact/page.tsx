@@ -1,21 +1,23 @@
 import { Camera, CheckCircle2, FileText, TrendingUp } from "lucide-react";
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { isStockPhoto, StockPhotoLabel } from "@/components/stock-photo-label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { siteConfig } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
 import { impactPageContent as staticImpactPageContent } from "@/data/pages";
 import { stockImages } from "@/data/stock-images";
 import { getImpactPage } from "@/lib/sanity/queries";
 
-export const metadata: Metadata = {
-	title: `Impact | ${siteConfig.name}`,
+export const metadata = pageMetadata({
+	path: "/impact",
+	title: "Impact",
 	description:
 		"See Beacon of Blessings annual results, impact metrics, evidence practices, and education outcomes for vulnerable Nigerian communities.",
-};
+});
 
 export default async function ImpactPage() {
 	const content = await getImpactPage();
+	const hasStockPhotos = content.visualProof.images.some(({ src }) => isStockPhoto(src));
 	const heroImage =
 		content.hero.images?.[0] ?? staticImpactPageContent.hero.images?.[0] ?? {
 			src: stockImages.schoolyard,
@@ -50,6 +52,7 @@ export default async function ImpactPage() {
 							sizes="(min-width: 1024px) 44vw, 100vw"
 							className="object-cover"
 						/>
+						<StockPhotoLabel src={heroImage.src} />
 					</div>
 				</div>
 			</section>
@@ -153,13 +156,15 @@ export default async function ImpactPage() {
 				<div className="mx-auto max-w-6xl">
 					<div className="max-w-2xl">
 						<p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#E8A825]">
-							{content.visualProof.eyebrow}
+							{hasStockPhotos ? "Education in context" : content.visualProof.eyebrow}
 						</p>
 						<h2 className="mt-3 font-heading text-3xl font-bold">
-							{content.visualProof.title}
+							{hasStockPhotos ? "Learning environments" : content.visualProof.title}
 						</h2>
 						<p className="mt-4 leading-7 text-white/75">
-							{content.visualProof.body}
+							{hasStockPhotos
+								? "These stock photos illustrate school life. See the project reports above for records of Beacon's work."
+								: content.visualProof.body}
 						</p>
 					</div>
 					<div className="mt-8 grid gap-4 md:grid-cols-4">
@@ -175,6 +180,7 @@ export default async function ImpactPage() {
 									sizes="(min-width: 1024px) 22vw, 100vw"
 									className="object-cover"
 								/>
+								<StockPhotoLabel src={image.src} />
 								<div className="absolute inset-0 bg-gradient-to-t from-[#1F5E43]/75 via-transparent to-transparent" />
 								<figcaption className="absolute inset-x-0 bottom-0 p-4 text-sm font-semibold">
 									{image.title}

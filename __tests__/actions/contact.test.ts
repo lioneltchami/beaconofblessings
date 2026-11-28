@@ -1,8 +1,17 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { sendContactNotification } from "@/lib/emails";
+import { allowSubmission } from "@/lib/public-form";
+import { contactFormEnabled } from "@/lib/resend";
 
 // Mock the emails module so no real Resend calls are made.
-vi.mock("@/app/actions/emails", () => ({
+vi.mock("@/lib/emails", () => ({
 	sendContactNotification: vi.fn().mockResolvedValue({ success: true }),
+}));
+
+vi.mock("@/lib/resend", () => ({ contactFormEnabled: vi.fn() }));
+vi.mock("@/lib/public-form", async (importOriginal) => ({
+	...await importOriginal<typeof import("@/lib/public-form")>(),
+	allowSubmission: vi.fn(),
 }));
 
 // Dynamic import after mock registration so the mocked module is used.
@@ -27,6 +36,11 @@ const validFields = {
 };
 
 describe("submitContactForm()", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		vi.mocked(contactFormEnabled).mockReturnValue(true);
+		vi.mocked(allowSubmission).mockResolvedValue(true);
+	});
 	it("returns error when name field is missing", async () => {
 		const submitContactForm = await getAction();
 		const fd = makeFormData({ ...validFields, name: "" });
@@ -82,7 +96,6 @@ describe("submitContactForm()", () => {
 	});
 
 	it("returns success when all fields are valid and sendContactNotification succeeds", async () => {
-		const { sendContactNotification } = await import("@/app/actions/emails");
 		vi.mocked(sendContactNotification).mockResolvedValueOnce({ success: true });
 
 		const submitContactForm = await getAction();
@@ -93,23 +106,19 @@ describe("submitContactForm()", () => {
 		expect(result.error).toBeUndefined();
 	});
 
-	it("still returns success even when sendContactNotification fails (graceful degradation)", async () => {
-		const { sendContactNotification } = await import("@/app/actions/emails");
+	it("reports an unconfirmed send when Resend fails", async () => {
 		vi.mocked(sendContactNotification).mockResolvedValueOnce({
 			success: false,
-			error: "Resend API down",
 		});
 
 		const submitContactForm = await getAction();
 		const fd = makeFormData(validFields);
 		const result = await submitContactForm(fd);
 
-		// The action intentionally hides email failures from the user.
-		expect(result.success).toBe(true);
+		expect(result).toEqual({ success: false, error: expect.stringContaining("couldn't confirm") });
 	});
 
 	it("calls sendContactNotification with the correct payload", async () => {
-		const { sendContactNotification } = await import("@/app/actions/emails");
 		vi.mocked(sendContactNotification).mockResolvedValueOnce({ success: true });
 
 		const submitContactForm = await getAction();
@@ -122,5 +131,28 @@ describe("submitContactForm()", () => {
 			subject: validFields.subject,
 			message: validFields.message,
 		});
+	});
+
+	it("does not send when disabled, over limit, or filled by a bot", async () => {
+		const submit = await getAction();
+		vi.mocked(contactFormEnabled).mockReturnValueOnce(false);
+		expect((await submit(makeFormData(validFields))).success).toBe(false);
+		vi.mocked(allowSubmission).mockResolvedValueOnce(false);
+		expect((await submit(makeFormData(validFields))).success).toBe(false);
+		expect((await submit(makeFormData({ ...validFields, website: "spam" }))).success).toBe(false);
+		expect(sendContactNotification).not.toHaveBeenCalled();
+	});
+
+	it("rejects oversized, duplicate and file fields", async () => {
+		const submit = await getAction();
+		const oversized = makeFormData({ ...validFields, message: "x".repeat(5_001) });
+		const duplicate = makeFormData(validFields);
+		duplicate.append("subject", "other subject");
+		const file = makeFormData(validFields);
+		file.set("name", new File(["not a name"], "name.txt"));
+		for (const form of [oversized, duplicate, file]) {
+			expect((await submit(form)).success).toBe(false);
+		}
+		expect(sendContactNotification).not.toHaveBeenCalled();
 	});
 });

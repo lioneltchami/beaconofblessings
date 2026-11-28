@@ -26,7 +26,7 @@
 
 ## 1. Welcome — What is Sanity Studio?
 
-**Sanity Studio** is your content dashboard. Think of it as the control panel for the Beacon of Blessings website. Everything that appears on the website — the project pages, blog posts, gallery photos, founder bios, statistics, and contact information — can be changed from Sanity Studio without touching a single line of code.
+**Sanity Studio** is the editing dashboard for Beacon of Blessings. You can change projects, blog posts, gallery photos, founder bios, statistics, contact information, and public resource listings there. Some site settings and bundled files are maintained outside Studio.
 
 You log into Sanity Studio in your web browser, make your changes, click **Publish**, and the website updates automatically. That is all there is to it.
 
@@ -37,7 +37,7 @@ Here is what Sanity Studio manages for the website:
 | Projects page (e.g., School Supplies Drive 2024) | **Project**                        |
 | Blog posts                                       | **Blog Post**                      |
 | Gallery photos                                   | **Gallery Item**                   |
-| Resources / Documents (PDFs, reports)            | Managed separately (see Section 7) |
+| Resources / Documents (PDFs, reports)            | **Resource** (see Section 7)       |
 | Founder profiles on the About page               | **Founder**                        |
 | Core Values on the About page                    | **Core Value**                     |
 | Impact numbers (e.g., "500+ Students Supported") | **Impact Statistic**               |
@@ -49,17 +49,13 @@ Here is what Sanity Studio manages for the website:
 
 ### Step 1 — Open the Studio
 
-Open your web browser (Chrome, Firefox, Safari — any will work) and go to the Studio URL. Ask Lionel for the exact URL if you do not have it. It will look something like:
-
-```
-https://beaconofblessings.sanity.studio
-```
+Open [Beacon of Blessings Studio](https://beacon-of-blessings.sanity.studio/). The public website is not an editing dashboard.
 
 ### Step 2 — Sign In
 
 You will see a Sanity login page. Click **Sign in with Google** (or whatever login method Lionel set up for your account).
 
-If this is your first time, Lionel will need to invite you. Contact him at [info@beaconofblessings.org](mailto:info@beaconofblessings.org) and he will send you an invitation link.
+If this is your first time, ask the site administrator for an Editor invitation and sign in with the invited account. You do not need an API token.
 
 ### Step 3 — You Are In
 
@@ -77,18 +73,13 @@ After logging in, you will see the Studio dashboard. On the left side you will s
 
 ### How long does it take?
 
-After you click Publish, changes appear on the live website within:
-
-- **60 seconds** — for most content (Projects, Blog Posts, Gallery photos)
-- **5 minutes (300 seconds)** — for less frequently changed content (Founder profiles, Core Values, Impact Statistics, Site Configuration)
-
-If your change is not showing yet, simply wait the appropriate time and then refresh the page.
+After you click Publish, wait at least one minute, then open the public page. The first visit can still show the previous version while the site refreshes it. Check again before editing or publishing a second time.
 
 ### Drafts vs. Published
 
 Sanity Studio saves your work in two states:
 
-- **Draft** — changes you have made but not yet published. Only you can see these; they do not appear on the website yet. Drafts are saved automatically as you type, so you will never lose your work.
+- **Draft** — changes saved in Studio but not published. Other authorized Studio users may be able to see them; public website visitors cannot.
 - **Published** — the live version that visitors see on the website.
 
 The green **Publish** button at the top right of the editing screen moves your draft to the published state. Until you click it, nothing changes on the website.
@@ -239,7 +230,7 @@ To un-feature a project (remove it from the homepage but keep it on the Projects
 
 When all fields are filled in, look at the top right corner of the screen. You will see a green button that says **Publish**. Click it.
 
-The project is now live on the website. Within 60 seconds, it will appear on the Projects page (and the homepage if you set Featured to on).
+After the site refreshes, check the Projects page and, if relevant, the homepage.
 
 ---
 
@@ -336,7 +327,7 @@ A photo that represents the post. It appears at the top of the post and as a thu
 
 ### 5.3 — Publish the blog post
 
-Click the green **Publish** button at the top right. The post will appear on the blog within 60 seconds.
+Click **Publish**, then check the blog after the site refreshes.
 
 ---
 
@@ -408,7 +399,7 @@ Click the Date field and select when the photo was taken. This controls the orde
 4. You will see a thumbnail. If the hotspot tool appears, drag the circle to the main subject (a face or the key moment in the photo).
 
 **Step 8 — Publish**
-Click the green **Publish** button. The photo will appear in the Gallery within 60 seconds.
+Click **Publish**, then check the Gallery after the site refreshes.
 
 ### 6.2 — Tips for good gallery photos
 
@@ -432,7 +423,7 @@ If your photo is a very large file (e.g., straight from a professional camera), 
 
 Resources are the downloadable documents on the Resources page — things like your CAC registration certificate, annual reports, project reports, and policy documents. Resource listings are managed in Sanity Studio, and each listing can either use an uploaded file or an approved public website document URL.
 
-The website also keeps fallback resource entries in `src/data/resources.ts` so the page can still render if Sanity is unavailable. When a document is important for public trust, keep both Sanity and the fallback data aligned.
+The bundled incorporation certificate, tax identification details, and first project financial report stay available even when other resources are published. Edit an existing listing rather than creating a duplicate. A matching published listing with an approved download takes precedence. To remove a bundled file from public access, ask the site maintainer; unpublishing in Studio alone does not remove it.
 
 ### Current document categories
 
@@ -455,7 +446,8 @@ When adding or updating a document, fill in:
 4. **File type** — is it a PDF, a PowerPoint, a Word document, or an Excel spreadsheet?
 5. **File size** — approximately how large the file is (check your file properties)
 6. **Date** — the date the document was published
-7. **The actual file** — upload the document in the **File** field, or use an approved public document URL in **File URL**
+7. **The actual file** — upload an approved public document in **File**. If it already lives under `/documents/` on the public website or on the Sanity file CDN, you can use its full URL in **File URL** instead. Other external links are not offered for download. Treat uploads as public even before publishing; never upload confidential material.
+8. **Publish** the listing, then open its download on the public Resources page once the site refreshes.
 
 ### Updating the CAC registration banner
 
@@ -755,12 +747,7 @@ After publishing, wait 60 seconds, then open the website in a new browser tab (o
 
 ### "My change is not showing on the website"
 
-**Wait and refresh.** The website uses a caching system to stay fast. After you click Publish, changes take:
-
-- Up to **60 seconds** for Projects, Blog Posts, and Gallery items
-- Up to **5 minutes** for Founder profiles, Core Values, Impact Statistics, and Site Configuration
-
-After waiting, do a **hard refresh**: press Ctrl+Shift+R (Windows/Linux) or Cmd+Shift+R (Mac). This forces your browser to load a fresh version of the page.
+Confirm the document shows as published in the production Studio. Wait at least a minute, then check the public page again. The first visit may trigger a refresh without showing the new content yet. A hard refresh only clears the browser's cached copy, not the website server's cache.
 
 If the change still does not appear after 5 minutes, contact Lionel.
 
@@ -791,7 +778,7 @@ Try these steps in order:
 1. Make sure you are going to the correct Studio URL (ask Lionel if unsure).
 2. Try signing in with a different browser or clear your browser cache.
 3. If you have never logged in before, check your email for an invitation from Sanity. The invitation link expires after 7 days.
-4. Contact Lionel at [info@beaconofblessings.org](mailto:info@beaconofblessings.org) — he can resend the invitation or check your account access.
+4. Ask the site administrator to resend the Editor invitation or check your account access.
 
 ---
 

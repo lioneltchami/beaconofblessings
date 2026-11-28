@@ -5,7 +5,7 @@ export const siteConfig = {
     "Beacon of Blessings Charity Initiative helps children in vulnerable Nigerian communities stay in school through supplies, scholarships, digital learning, and local partnerships.",
   url: "https://www.blessedbeaconcharity.org",
   email: "info@blessedbeaconcharity.org",
-  phone: "+234 (0) 812 345 6789",
+  phone: "",
   address: "Lagos, Nigeria",
   officeHours: "Monday - Friday, 9:00 AM - 5:00 PM WAT",
   founded: 2024,
@@ -14,6 +14,17 @@ export const siteConfig = {
     "Registered with the Corporate Affairs Commission (CAC), registration number 8271788",
   serviceArea: "Lagos communities, Nigeria",
 } as const;
+
+export function getPublicPhone(value?: string | null) {
+  const label = value?.trim();
+  if (!label) return null;
+  const number = label.replace(/\(0\)|[\s().-]/g, "");
+  if (!/^\+[1-9]\d{7,14}$/.test(number) ||
+      number === "+2348123456789" || number === "+23408123456789") {
+    return null;
+  }
+  return { label, href: `tel:${number}`, number };
+}
 
 export const navLinks = [
   { label: "About", href: "/about" },

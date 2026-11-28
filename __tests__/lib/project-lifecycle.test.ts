@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-	formatProjectCompletedAgo,
+	formatProjectArchiveAge,
 	getProjectLifecycle,
+	getVerifiedProjectOutcomes,
 	sortProjectsByLifecycleDate,
 } from "@/lib/project-lifecycle";
 
@@ -51,10 +52,10 @@ describe("project lifecycle", () => {
 		).toBe("current");
 		expect(
 			getProjectLifecycle(project, new Date("2026-06-16T00:00:00.000Z")),
-		).toBe("completed");
+		).toBe("archived");
 	});
 
-	it("marks automatic projects as completed after their end date", () => {
+	it("archives automatic projects after their end date", () => {
 		expect(
 			getProjectLifecycle(
 				{
@@ -65,7 +66,7 @@ describe("project lifecycle", () => {
 				},
 				today,
 			),
-		).toBe("completed");
+		).toBe("archived");
 	});
 
 	it("uses archiveAfterDate as the automatic archive boundary", () => {
@@ -113,17 +114,25 @@ describe("project lifecycle", () => {
 		).toBe("upcoming");
 	});
 
-	it("formats completed projects with relative age over time", () => {
+	it("formats the archive date, not a completion date, over time", () => {
 		expect(
-			formatProjectCompletedAgo(
+			formatProjectArchiveAge(
 				{
-					status: "completed",
-					lifecycleMode: "auto",
-					endDate: "2016-05-27",
+					endDate: "2014-05-27",
+					archiveAfterDate: "2016-05-27",
 				},
 				today,
 			),
 		).toBe("10 years ago");
+		expect(formatProjectArchiveAge({ endDate: "2026-05-27" }, today)).toBeNull();
+		expect(formatProjectArchiveAge({}, today)).toBeNull();
+	});
+
+	it("uses only nonblank archive outcomes as verified results", () => {
+		const project = { impact: ["Planned result"], archiveRecord: { outcomes: [" "] } };
+		expect(getVerifiedProjectOutcomes(project)).toEqual([]);
+		project.archiveRecord.outcomes.push("Documented purchase");
+		expect(getVerifiedProjectOutcomes(project)).toEqual(["Documented purchase"]);
 	});
 
 	it("sorts projects by lifecycle dates in the order visitors expect", () => {

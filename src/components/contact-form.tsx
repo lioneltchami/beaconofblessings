@@ -17,9 +17,12 @@ export function ContactForm() {
   const [status, setStatus] = useState<FormStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string>("");
   const formRef = useRef<HTMLFormElement>(null);
+  const pending = useRef(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (pending.current) return;
+    pending.current = true;
     setStatus("submitting");
     setErrorMessage("");
 
@@ -39,6 +42,8 @@ export function ContactForm() {
     } catch {
       setErrorMessage("Something went wrong. Please try again.");
       setStatus("error");
+    } finally {
+      pending.current = false;
     }
   }
 
@@ -67,7 +72,8 @@ export function ContactForm() {
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
+    <form ref={formRef} method="post" onSubmit={handleSubmit} className="space-y-5">
+      <input name="website" hidden tabIndex={-1} autoComplete="off" />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="contact-name">
@@ -78,6 +84,7 @@ export function ContactForm() {
             name="name"
             placeholder="Your full name"
             autoComplete="name"
+            maxLength={120}
             required
             disabled={status === "submitting"}
           />
@@ -93,6 +100,7 @@ export function ContactForm() {
             type="email"
             placeholder="you@example.com"
             autoComplete="email"
+            maxLength={254}
             required
             disabled={status === "submitting"}
           />
@@ -109,6 +117,7 @@ export function ContactForm() {
           placeholder="Donations, volunteering, partnership, or media"
           defaultValue={initialSubject}
           autoComplete="off"
+          maxLength={160}
           required
           disabled={status === "submitting"}
         />
@@ -123,13 +132,14 @@ export function ContactForm() {
           name="message"
           placeholder="Tell us what you need, the best way to reply, and any timing details."
           rows={6}
+          maxLength={5000}
           required
           disabled={status === "submitting"}
         />
       </div>
 
       {status === "error" && (
-        <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+        <div role="alert" className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {errorMessage || "Something went wrong. Please try again."}
         </div>

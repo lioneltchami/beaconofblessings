@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Separator } from "@/components/ui/separator";
+import { pageMetadata } from "@/lib/metadata";
 import { getBlogPost, getBlogSlugs } from "@/lib/sanity/queries";
 
 interface BlogPostPageProps {
@@ -28,10 +29,12 @@ export async function generateMetadata({
     };
   }
 
-  return {
+  return pageMetadata({
+    path: `/blog/${encodeURIComponent(post.slug)}`,
     title: post.title,
     description: post.excerpt,
-  };
+    type: "article",
+  });
 }
 
 function formatDate(dateString: string) {

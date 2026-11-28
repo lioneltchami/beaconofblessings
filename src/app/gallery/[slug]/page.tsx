@@ -1,9 +1,10 @@
-import { ArrowLeft, Calendar, Camera, ImageIcon } from "lucide-react";
+import { ArrowLeft, Calendar, ImageIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlbumPhotoGrid } from "@/components/album-photo-grid";
-import { siteConfig } from "@/data/site";
+import { publishedAlbumPhotos } from "@/data/albums";
+import { pageMetadata } from "@/lib/metadata";
 import { getAlbum, getAlbumSlugs } from "@/lib/sanity/queries";
 
 interface AlbumPageProps {
@@ -22,10 +23,12 @@ export async function generateMetadata({
   const album = await getAlbum(slug);
   if (!album) return {};
 
-  return {
-    title: `${album.title} | Gallery | ${siteConfig.name}`,
+  return pageMetadata({
+    path: `/gallery/${encodeURIComponent(album.slug)}`,
+    title: album.title,
     description: album.description,
-  };
+    noindex: !publishedAlbumPhotos(album.photos).length,
+  });
 }
 
 export default async function AlbumPage({ params }: AlbumPageProps) {
@@ -35,6 +38,7 @@ export default async function AlbumPage({ params }: AlbumPageProps) {
   if (!album) {
     notFound();
   }
+  const photoCount = publishedAlbumPhotos(album.photos).length;
 
   return (
     <main className="flex flex-col">
@@ -68,10 +72,12 @@ export default async function AlbumPage({ params }: AlbumPageProps) {
               <Calendar className="h-4 w-4" />
               {album.date}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ImageIcon className="h-4 w-4" />
-              {album.photoCount} photos
-            </span>
+            {photoCount > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <ImageIcon className="h-4 w-4" />
+                {photoCount} {photoCount === 1 ? "photo" : "photos"}
+              </span>
+            )}
           </div>
         </div>
       </section>
@@ -82,26 +88,10 @@ export default async function AlbumPage({ params }: AlbumPageProps) {
           <AlbumPhotoGrid
             photos={album.photos}
             albumTitle={album.title}
-            albumCategory={album.category}
           />
         </div>
       </section>
 
-      {/* Note */}
-      <section className="bg-[#FAF6F1] px-4 pb-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="rounded-xl border border-[#E8A825]/20 bg-[#E8A825]/5 px-6 py-4">
-            <div className="flex items-start gap-3">
-              <Camera className="mt-0.5 h-5 w-5 shrink-0 text-[#E8A825]" />
-              <p className="text-sm text-[#21352B]/70">
-                Real photos are being documented and will replace these
-                placeholders soon. Thank you for your patience as we capture our
-                ongoing work.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
   );
 }

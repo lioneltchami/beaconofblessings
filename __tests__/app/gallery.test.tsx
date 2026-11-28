@@ -18,17 +18,17 @@ describe("GalleryPage", () => {
 		).toBeInTheDocument();
 	});
 
-	it("renders the album filter buttons", async () => {
+	it("does not render filter buttons for placeholder albums", async () => {
 		const result = await GalleryPage();
 		render(result);
-		expect(screen.getByRole("button", { name: /all/i })).toBeInTheDocument();
+		expect(screen.queryByRole("group", { name: /filter albums/i })).not.toBeInTheDocument();
 	});
 
-	it("renders all album titles", async () => {
+	it("points visitors to completed projects when no photos are published", async () => {
 		const result = await GalleryPage();
 		render(result);
-		for (const album of albums) {
-			expect(screen.getByText(album.title)).toBeInTheDocument();
-		}
+		expect(screen.getByText("No photo albums have been published yet.")).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "View completed projects" })).toHaveAttribute("href", "/projects/archive");
+		expect(screen.queryByText(albums[0].title)).not.toBeInTheDocument();
 	});
 });

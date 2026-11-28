@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { siteConfig } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
 import { getProgram, getProgramSlugs, getPrograms } from "@/lib/sanity/queries";
 
 interface ProgramPageProps {
@@ -25,10 +25,11 @@ export async function generateMetadata({
 		return { title: "Program Not Found" };
 	}
 
-	return {
-		title: `${program.title} | Programs | ${siteConfig.name}`,
+	return pageMetadata({
+		path: `/programs/${encodeURIComponent(program.slug)}`,
+		title: program.title,
 		description: program.summary,
-	};
+	});
 }
 
 export default async function ProgramPage({ params }: ProgramPageProps) {

@@ -483,14 +483,13 @@ export const projectsPageContent: ProjectsPageContent = {
 		},
 	},
 	metrics: [
-		{ value: "92+", label: "Children Equipped", iconKey: "users" },
+		{ value: "92", label: "School Bags Purchased", iconKey: "users" },
 		{ value: "N1,372,200", label: "Invested", iconKey: "money" },
 		{ value: "2024", label: "First Outreach", iconKey: "map" },
-		{ value: "1", label: "Completed Project", iconKey: "trend" },
 	],
 	completedIntro: {
 		title: "Project Archive",
-		body: "Completed projects are kept here with reports, outcomes, and supporting documents connected where available.",
+		body: "Past projects, with verified outcomes and reports where available.",
 	},
 	currentIntro: {
 		title: "Current Projects",

@@ -24,7 +24,7 @@ export const project = {
         "Used when lifecycle mode is Manual, or when dates are missing.",
       options: {
         list: [
-          { title: "Completed", value: "completed" },
+          { title: "Archived", value: "completed" },
           { title: "Current", value: "current" },
           { title: "Upcoming", value: "upcoming" },
         ],
@@ -36,7 +36,7 @@ export const project = {
       title: "Lifecycle mode",
       type: "string",
       description:
-        "Auto moves the project between Upcoming, Current, and Completed using the dates below.",
+        "Auto moves the project between Upcoming, Current, and Archived using the dates below.",
       initialValue: "auto",
       options: {
         list: [
@@ -58,7 +58,7 @@ export const project = {
       title: "End date",
       type: "date",
       description:
-        "After this date passes, an automatic project appears under Completed Projects.",
+        "The archive uses this date if automatic archiving is enabled and no separate archive date is set. This does not confirm completion.",
     },
     {
       name: "archiveAfterDate",
@@ -81,7 +81,7 @@ export const project = {
       type: "reference",
       to: [{ type: "projectArchiveRecord" }],
       description:
-        "Optional richer record with final outcomes, report links, and proof for completed projects.",
+        "Link an approved record after verifying the outcomes. Projects may appear in the archive before results are available.",
     },
     {
       name: "termsOfReference",

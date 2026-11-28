@@ -1,21 +1,12 @@
-"use server";
+import "server-only";
 
-import { getResend } from "@/lib/resend";
+import { emailConfig, getResend } from "@/lib/resend";
+import { submissionHash } from "@/lib/public-form";
 import {
 	escapeHtml,
 	formatCurrency,
 	formatDonationFrequency,
 } from "@/lib/email-format";
-
-const FROM =
-	process.env.EMAIL_FROM ?? "Beacon of Blessings <onboarding@resend.dev>";
-const ORG_EMAIL = process.env.ORG_EMAIL ?? "info@blessedbeaconcharity.org";
-
-type EmailResult = {
-	success: boolean;
-	id?: string;
-	error?: string;
-};
 
 export async function sendDonationReceipt({
 	donorEmail,
@@ -26,6 +17,8 @@ export async function sendDonationReceipt({
 	date,
 	frequency = "one-time",
 	programName,
+	deliveryKey,
+	testRecipient,
 }: {
 	donorEmail: string;
 	donorName: string;
@@ -35,9 +28,12 @@ export async function sendDonationReceipt({
 	date: string;
 	frequency?: "one-time" | "monthly";
 	programName?: string;
-}): Promise<EmailResult> {
+	deliveryKey: string;
+	testRecipient?: string;
+}) {
 	try {
-		const resend = getResend();
+		const { from, key } = emailConfig(testRecipient);
+		const resend = getResend(key);
 		const safeDonorName = escapeHtml(donorName);
 		const safeDonationId = escapeHtml(donationId);
 		const safeDate = escapeHtml(date);
@@ -46,9 +42,9 @@ export async function sendDonationReceipt({
 		const safeProgramName = programName ? escapeHtml(programName) : "";
 		const safeSubjectDonationId = donationId.replace(/[\r\n]/g, " ");
 		const { data, error } = await resend.emails.send({
-			from: FROM,
-			to: [donorEmail],
-			subject: `Thank you for your donation - Receipt #${safeSubjectDonationId}`,
+			from,
+			to: [testRecipient ?? donorEmail],
+			subject: `${testRecipient ? "[Stripe test] " : ""}Thank you for your donation - Receipt #${safeSubjectDonationId}`,
 			html: `
         <h2>Thank you, ${safeDonorName}!</h2>
         <p>We have received your generous ${safeFrequency.toLowerCase()} of <strong>${safeAmount}</strong>.</p>
@@ -59,20 +55,17 @@ export async function sendDonationReceipt({
         <p>Your contribution is making a real difference in the lives of children in Nigeria. God bless you.</p>
         <p>With gratitude,<br/>Beacon of Blessings Charity Initiative</p>
       `,
-		});
+		}, { idempotencyKey: `donation-receipt/${deliveryKey}` });
 
-		if (error) {
-			console.error("[sendDonationReceipt]", error);
-			return { success: false, error: error.message };
+		if (error || !data?.id) {
+			console.error("[sendDonationReceipt]", error?.name ?? "missing message ID");
+			return { success: false };
 		}
 
-		return { success: true, id: data?.id };
-	} catch (err) {
-		console.error("[sendDonationReceipt] unexpected error:", err);
-		return {
-			success: false,
-			error: err instanceof Error ? err.message : "Failed to send receipt",
-		};
+		return { success: true };
+	} catch {
+		console.error("[sendDonationReceipt] could not send");
+		return { success: false };
 	}
 }
 
@@ -85,6 +78,8 @@ export async function sendDonationNotification({
 	date,
 	frequency = "one-time",
 	programName,
+	deliveryKey,
+	testRecipient,
 }: {
 	donorName: string;
 	donorEmail: string;
@@ -94,9 +89,12 @@ export async function sendDonationNotification({
 	date: string;
 	frequency?: "one-time" | "monthly";
 	programName?: string;
-}): Promise<EmailResult> {
+	deliveryKey: string;
+	testRecipient?: string;
+}) {
 	try {
-		const resend = getResend();
+		const { from, key, recipient } = emailConfig(testRecipient);
+		const resend = getResend(key);
 		const safeDonorName = escapeHtml(donorName);
 		const safeDonorEmail = escapeHtml(donorEmail);
 		const safeDonationId = escapeHtml(donationId);
@@ -107,9 +105,9 @@ export async function sendDonationNotification({
 		const safeSubjectCurrency = currency.toUpperCase().replace(/[\r\n]/g, " ");
 		const safeSubjectDonorName = donorName.replace(/[\r\n]/g, " ");
 		const { data, error } = await resend.emails.send({
-			from: FROM,
-			to: [ORG_EMAIL],
-			subject: `New Donation: ${safeSubjectCurrency} ${amount.toFixed(2)} from ${safeSubjectDonorName}`,
+			from,
+			to: [recipient],
+			subject: `${testRecipient ? "[Stripe test] " : ""}New Donation: ${safeSubjectCurrency} ${amount.toFixed(2)} from ${safeSubjectDonorName}`,
 			html: `
         <h2>New Donation Received</h2>
         <p><strong>Donor:</strong> ${safeDonorName} (${safeDonorEmail})</p>
@@ -119,20 +117,17 @@ export async function sendDonationNotification({
         <p><strong>Donation ID:</strong> ${safeDonationId}</p>
         <p><strong>Date:</strong> ${safeDate}</p>
       `,
-		});
+		}, { idempotencyKey: `donation-notification/${deliveryKey}` });
 
-		if (error) {
-			console.error("[sendDonationNotification]", error);
-			return { success: false, error: error.message };
+		if (error || !data?.id) {
+			console.error("[sendDonationNotification]", error?.name ?? "missing message ID");
+			return { success: false };
 		}
 
-		return { success: true, id: data?.id };
-	} catch (err) {
-		console.error("[sendDonationNotification] unexpected error:", err);
-		return {
-			success: false,
-			error: err instanceof Error ? err.message : "Failed to send notification",
-		};
+		return { success: true };
+	} catch {
+		console.error("[sendDonationNotification] could not send");
+		return { success: false };
 	}
 }
 
@@ -146,17 +141,19 @@ export async function sendContactNotification({
 	senderEmail: string;
 	subject: string;
 	message: string;
-}): Promise<EmailResult> {
+}) {
 	try {
-		const resend = getResend();
+		const { from, key, recipient } = emailConfig();
+		const resend = getResend(key);
 		const safeSenderName = escapeHtml(senderName);
 		const safeSenderEmail = escapeHtml(senderEmail);
 		const safeSubject = escapeHtml(subject);
 		const safeMessage = escapeHtml(message).replace(/\n/g, "<br/>");
 		const safeEmailSubject = subject.replace(/[\r\n]/g, " ");
 		const { data, error } = await resend.emails.send({
-			from: FROM,
-			to: [ORG_EMAIL],
+			from,
+			to: [recipient],
+			replyTo: senderEmail,
 			subject: `Contact Form: ${safeEmailSubject}`,
 			html: `
         <h2>New Contact Form Submission</h2>
@@ -165,22 +162,16 @@ export async function sendContactNotification({
         <hr/>
         <p>${safeMessage}</p>
       `,
-			headers: {
-				"X-Entity-Ref-ID": crypto.randomUUID(),
-			},
-		});
+		}, { idempotencyKey: `contact/${submissionHash([senderName, senderEmail, subject, message])}` });
 
-		if (error) {
-			console.error("[sendContactNotification]", error);
-			return { success: false, error: error.message };
+		if (error || !data?.id) {
+			console.error("[sendContactNotification]", error?.name ?? "missing message ID");
+			return { success: false };
 		}
 
-		return { success: true, id: data?.id };
-	} catch (err) {
-		console.error("[sendContactNotification] unexpected error:", err);
-		return {
-			success: false,
-			error: err instanceof Error ? err.message : "Failed to send notification",
-		};
+		return { success: true };
+	} catch {
+		console.error("[sendContactNotification] could not send");
+		return { success: false };
 	}
 }

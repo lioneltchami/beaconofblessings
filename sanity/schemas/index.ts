@@ -2,11 +2,7 @@
  * Sanity Schema Definitions
  *
  * These schemas define the content model in Sanity Studio.
- * To use them:
- * 1. Create a Sanity project at sanity.io
- * 2. Initialize Sanity Studio (npx sanity@latest init)
- * 3. Copy these schema files into your Studio project
- * 4. Set SANITY_PROJECT_ID and SANITY_DATASET in .env.local
+ * See SANITY_SETUP.md for connecting Studio to the existing project.
  */
 
 export { album } from "./album";

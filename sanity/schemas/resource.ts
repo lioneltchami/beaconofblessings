@@ -60,13 +60,13 @@ export const resource = {
       name: "file",
       title: "File",
       type: "file",
-      description: "Upload the document file",
+      description: "Upload only an approved public document. Uploaded files are preferred over File URL.",
     },
     {
       name: "fileUrl",
       title: "File URL",
       type: "url",
-      description: "External URL to the file (alternative to uploading)",
+      description: "Optional alternative to an upload: use an approved public website /documents/ URL or a Sanity file URL.",
     },
   ],
   orderings: [

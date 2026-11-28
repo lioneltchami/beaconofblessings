@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Footer } from "@/components/layout/footer";
-import { footerTrustLinks, navLinks, siteConfig, socialLinks } from "@/data/site";
+import { footerTrustLinks, getPublicPhone, navLinks, siteConfig, socialLinks } from "@/data/site";
 
 vi.mock("@/lib/sanity/queries", () => ({
   getSiteSettings: vi.fn(() =>
@@ -33,10 +33,14 @@ describe("Footer", () => {
     expect(emailLink).toHaveAttribute("href", `mailto:${siteConfig.email}`);
   });
 
-  it("renders the phone contact link", async () => {
-    render(await Footer());
-    const phoneLink = screen.getByRole("link", { name: siteConfig.phone });
-    expect(phoneLink).toBeInTheDocument();
+  it("hides the phone link when no number is configured", async () => {
+    const { container } = render(await Footer());
+    expect(container.querySelector('a[href^="tel:"]')).not.toBeInTheDocument();
+  });
+
+  it("rejects the seeded placeholder and normalizes a configured number", () => {
+    expect(getPublicPhone("+234 (0) 812 345 6789")).toBeNull();
+    expect(getPublicPhone("+234 (0) 800 000 0001")?.href).toBe("tel:+2348000000001");
   });
 
   it("renders the address", async () => {

@@ -1,7 +1,18 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { GalleryGrid } from "@/components/gallery-grid";
-import { albumCategories, albums } from "@/data/albums";
+import { albumCategories, albums as placeholders } from "@/data/albums";
+
+const albums = placeholders.map((album) => ({
+  ...album,
+  photos: [{
+    ...album.photos[0],
+    image: {
+      _type: "image" as const,
+      asset: { url: "https://cdn.sanity.io/images/project/production/photo.jpg" },
+    },
+  }],
+}));
 
 describe("GalleryGrid", () => {
   it("renders all category filter buttons", () => {
@@ -20,13 +31,19 @@ describe("GalleryGrid", () => {
     }
   });
 
-  it("renders album photo counts", () => {
+  it("counts published photos, not placeholder metadata", () => {
     render(<GalleryGrid albums={albums} />);
-    // Some albums may share the same photo count, so use getAllByText
-    const uniqueCounts = [...new Set(albums.map((a) => a.photoCount))];
-    for (const count of uniqueCounts) {
-      expect(screen.getAllByText(`${count} photos`).length).toBeGreaterThan(0);
-    }
+    expect(screen.getAllByText("1 photo")).toHaveLength(albums.length);
+  });
+
+  it("omits links to empty albums and suppresses redundant filters", () => {
+    render(<GalleryGrid albums={[albums[0], placeholders[1]]} />);
+    expect(screen.getByRole("link", { name: /school supplies drive/i })).toHaveAttribute(
+      "href",
+      "/gallery/school-supplies-drive-2024",
+    );
+    expect(screen.queryByText(placeholders[1].title)).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: /filter albums/i })).not.toBeInTheDocument();
   });
 
   it("renders a real album cover image when Sanity provides one", () => {
