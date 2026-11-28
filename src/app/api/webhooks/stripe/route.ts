@@ -1,221 +1,120 @@
-import { NextRequest, NextResponse } from 'next/server'
-import Stripe from 'stripe'
+import { NextResponse } from "next/server";
+import type Stripe from "stripe";
+import { sendDonationNotification, sendDonationReceipt } from "@/lib/emails";
+import { isEmailAddress } from "@/lib/public-form";
+import { getStripe, isLiveStripe, stripeWebhookSecret } from "@/lib/stripe";
 
-// Lazy Stripe initialization helper
-function getStripeClient() {
-  const secretKey = process.env.STRIPE_SECRET_KEY
-  if (!secretKey) {
-    throw new Error('STRIPE_SECRET_KEY is not configured')
+export const dynamic = "force-dynamic";
+
+type Donation = Parameters<typeof sendDonationReceipt>[0];
+type DeliveryFlags = "beacon_receipt_sent" | "beacon_notification_sent";
+
+async function deliver(
+  donation: Donation,
+  metadata: Stripe.Metadata | null,
+  markSent: (field: DeliveryFlags) => Promise<unknown>,
+) {
+  // Persist acceptance separately on the Stripe object so a retry only repeats
+  // the unfinished delivery. Resend deduplicates concurrent sends and lost replies.
+  const jobs = [
+    ["beacon_receipt_sent", sendDonationReceipt, donation.testRecipient || isEmailAddress(donation.donorEmail)],
+    ["beacon_notification_sent", sendDonationNotification, true],
+  ] as const;
+  const results = await Promise.allSettled(jobs.map(async ([field, send, eligible]) => {
+    if (!eligible || metadata?.[field] === "true") return;
+    if (!(await send(donation)).success) throw new Error(field);
+    await markSent(field);
+  }));
+  if (results.some(({ status }) => status === "rejected")) {
+    throw new Error("Donation email delivery incomplete");
   }
-  return new Stripe(secretKey, {
-    apiVersion: '2025-10-29.clover',
-    typescript: true,
-  })
 }
 
-/**
- * Handle successful payment intent
- */
-async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent) {
+async function handleDonation(stripe: Stripe, event: Stripe.Event, testRecipient?: string) {
+  switch (event.type) {
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded": {
+      const incoming = event.data.object;
+      if (incoming.mode !== "payment" || incoming.payment_status !== "paid" ||
+        incoming.metadata?.donationType !== "donation") return;
+      const session = await stripe.checkout.sessions.retrieve(incoming.id);
+      if (session.livemode !== event.livemode || session.mode !== "payment" || session.status !== "complete" ||
+        session.payment_status !== "paid" || session.metadata?.donationType !== "donation" ||
+        session.currency !== "usd" || !session.amount_total || session.amount_total < 100) return;
+      await deliver({
+        donorName: session.metadata.donorName || session.customer_details?.name || "Anonymous",
+        donorEmail: session.customer_details?.email || session.customer_email || "",
+        amount: session.amount_total / 100,
+        currency: "USD",
+        donationId: session.id,
+        deliveryKey: `${event.livemode ? "live" : "test"}/${session.id}`,
+        testRecipient,
+        date: new Date(session.created * 1_000).toISOString().slice(0, 10),
+        frequency: "one-time",
+        programName: session.metadata.programName,
+      }, session.metadata, (field) => stripe.checkout.sessions.update(session.id, {
+        metadata: { [field]: "true" },
+      }));
+      return;
+    }
+    case "invoice.paid": {
+      const incoming = event.data.object;
+      if (incoming.parent?.subscription_details?.metadata?.donationType !== "donation") return;
+      const invoice = await stripe.invoices.retrieve(incoming.id);
+      const metadata = invoice.parent?.subscription_details?.metadata;
+      if (invoice.livemode !== event.livemode || invoice.status !== "paid" || metadata?.donationType !== "donation" ||
+        invoice.currency !== "usd" || invoice.amount_paid <= 0) return;
+      await deliver({
+        donorName: metadata.donorName || invoice.customer_name || "Recurring donor",
+        donorEmail: invoice.customer_email || "",
+        amount: invoice.amount_paid / 100,
+        currency: "USD",
+        donationId: invoice.number ?? invoice.id,
+        deliveryKey: `${event.livemode ? "live" : "test"}/${invoice.id}`,
+        testRecipient,
+        date: new Date((invoice.status_transitions.paid_at ?? invoice.created) * 1_000)
+          .toISOString().slice(0, 10),
+        frequency: "monthly",
+        programName: metadata.programName,
+      }, invoice.metadata, (field) => stripe.invoices.update(invoice.id, {
+        metadata: { [field]: "true" },
+      }));
+    }
+  }
+}
+
+export async function POST(request: Request) {
+  const signature = request.headers.get("stripe-signature");
+  if (!signature) return NextResponse.json({ error: "Missing Stripe signature" }, { status: 400 });
+
+  let stripe: Stripe;
+  let secret: string;
+  let live: boolean;
   try {
-    console.log('Payment Intent Succeeded:', paymentIntent.id)
-
-    // Extract donation data from metadata
-    const metadata = paymentIntent.metadata
-
-    // Generate PDF receipt (if email provided)
-    if (paymentIntent.receipt_email && metadata.donorName) {
-      const donationData = {
-        donorName: metadata.donorName,
-        email: paymentIntent.receipt_email,
-        amount: (paymentIntent.amount / 100).toFixed(2),
-        frequency: 'one-time' as const,
-        date: new Date(paymentIntent.created * 1000).toLocaleDateString(),
-        transactionId: paymentIntent.id,
-        dedication: metadata.dedication ? {
-          type: (metadata.dedicationType || 'honor') as 'honor' | 'memory',
-          name: metadata.dedication,
-        } : undefined,
-      }
-
-      // Note: In a real implementation, you would send the PDF via email
-      // For now, we just log that we would generate it
-      console.log('Would generate receipt for:', donationData)
-
-      // You can integrate with an email service here
-      // Example: await sendReceiptEmail(donationData)
-    }
-
-    // Here you could also:
-    // - Save donation to database
-    // - Send thank you email
-    // - Update analytics
-    // - Notify admins
-
-  } catch (error) {
-    console.error('Error handling payment intent succeeded:', error)
+    secret = stripeWebhookSecret();
+    live = isLiveStripe();
+    stripe = getStripe();
+  } catch {
+    console.error("[stripe-webhook] Stripe is not configured");
+    return NextResponse.json({ error: "Webhook unavailable" }, { status: 503 });
   }
-}
 
-/**
- * Handle successful subscription creation or payment
- */
-async function handleSubscriptionSucceeded(stripe: Stripe, subscription: Stripe.Subscription) {
+  let event: Stripe.Event;
   try {
-    console.log('Subscription Succeeded:', subscription.id)
-
-    // Get customer details
-    const customer = await stripe.customers.retrieve(subscription.customer as string) as Stripe.Customer
-
-    // Extract donation data
-    const amount = subscription.items.data[0].price.unit_amount || 0
-
-    if (customer.email) {
-      const donationData = {
-        donorName: customer.name || 'Valued Donor',
-        email: customer.email,
-        amount: (amount / 100).toFixed(2),
-        frequency: 'monthly' as const,
-        date: new Date(subscription.created * 1000).toLocaleDateString(),
-        transactionId: subscription.id,
-        dedication: subscription.metadata.dedication ? {
-          type: (subscription.metadata.dedicationType || 'honor') as 'honor' | 'memory',
-          name: subscription.metadata.dedication,
-        } : undefined,
-      }
-
-      console.log('Would generate subscription receipt for:', donationData)
-
-      // Here you would:
-      // - Send welcome email for recurring donation
-      // - Save subscription to database
-      // - Set up recurring receipt emails
-    }
-
-  } catch (error) {
-    console.error('Error handling subscription succeeded:', error)
+    event = stripe.webhooks.constructEvent(await request.text(), signature, secret);
+  } catch {
+    return NextResponse.json({ error: "Invalid Stripe signature" }, { status: 400 });
   }
-}
+  if (event.livemode !== live) {
+    return NextResponse.json({ error: "Incorrect Stripe mode" }, { status: 400 });
+  }
 
-/**
- * Handle failed payment
- */
-async function handlePaymentFailed(paymentIntent: Stripe.PaymentIntent) {
   try {
-    console.log('Payment Failed:', paymentIntent.id)
-
-    // Here you would:
-    // - Notify the donor of the failed payment
-    // - Log the failure for admin review
-    // - Potentially retry or suggest alternative payment methods
-
-  } catch (error) {
-    console.error('Error handling payment failed:', error)
+    const testRecipient = live ? undefined : process.env.STRIPE_TEST_EMAIL_TO?.trim();
+    if (live || testRecipient) await handleDonation(stripe, event, testRecipient);
+  } catch {
+    console.error("[stripe-webhook] Retry needed for event", event.id, event.type);
+    return NextResponse.json({ error: "Webhook delivery incomplete" }, { status: 500 });
   }
+  return NextResponse.json({ received: true });
 }
-
-/**
- * Handle subscription cancellation
- */
-async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
-  try {
-    console.log('Subscription Cancelled:', subscription.id)
-
-    // Here you would:
-    // - Update database to mark subscription as cancelled
-    // - Send cancellation confirmation email
-    // - Update any recurring payment schedules
-
-  } catch (error) {
-    console.error('Error handling subscription deleted:', error)
-  }
-}
-
-/**
- * Main webhook handler
- */
-export async function POST(request: NextRequest) {
-  try {
-    // Initialize Stripe client
-    const stripe = getStripeClient()
-
-    // Get webhook secret
-    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
-    if (!webhookSecret) {
-      return NextResponse.json(
-        { error: 'STRIPE_WEBHOOK_SECRET is not configured' },
-        { status: 500 }
-      )
-    }
-
-    // Get the raw body as text (required for signature verification)
-    const body = await request.text()
-    const signature = request.headers.get('stripe-signature')
-
-    if (!signature) {
-      return NextResponse.json(
-        { error: 'Missing stripe-signature header' },
-        { status: 400 }
-      )
-    }
-
-    // Verify webhook signature
-    let event: Stripe.Event
-    try {
-      event = stripe.webhooks.constructEvent(body, signature, webhookSecret)
-    } catch (err) {
-      console.error('Webhook signature verification failed:', err)
-      return NextResponse.json(
-        { error: 'Invalid signature' },
-        { status: 400 }
-      )
-    }
-
-    // Handle different event types
-    switch (event.type) {
-      case 'payment_intent.succeeded':
-        await handlePaymentIntentSucceeded(event.data.object as Stripe.PaymentIntent)
-        break
-
-      case 'payment_intent.payment_failed':
-        await handlePaymentFailed(event.data.object as Stripe.PaymentIntent)
-        break
-
-      case 'customer.subscription.created':
-      case 'customer.subscription.updated':
-        await handleSubscriptionSucceeded(stripe, event.data.object as Stripe.Subscription)
-        break
-
-      case 'customer.subscription.deleted':
-        await handleSubscriptionDeleted(event.data.object as Stripe.Subscription)
-        break
-
-      case 'invoice.payment_succeeded':
-        console.log('Invoice payment succeeded:', event.data.object.id)
-        // Handle recurring payment success
-        break
-
-      case 'invoice.payment_failed':
-        console.log('Invoice payment failed:', event.data.object.id)
-        // Handle recurring payment failure
-        break
-
-      default:
-        console.log('Unhandled event type:', event.type)
-    }
-
-    // Return success response
-    return NextResponse.json({ received: true })
-
-  } catch (error) {
-    console.error('Error processing webhook:', error)
-    return NextResponse.json(
-      { error: 'Webhook processing failed' },
-      { status: 500 }
-    )
-  }
-}
-
-// Configure the route to accept raw body
-export const runtime = 'nodejs'
-export const dynamic = 'force-dynamic'
