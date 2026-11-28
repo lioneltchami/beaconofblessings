@@ -56,25 +56,25 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const paragraphs = post.content.split("\n\n");
 
   return (
-    <main className="min-h-screen bg-[#FAF6F1]">
+    <div className="min-h-screen bg-background">
       {/* Hero / Header */}
-      <section className="bg-[#EAF6EF] px-4 py-12 sm:py-20">
+      <section className="bg-accent px-4 py-12 sm:py-20">
         <div className="mx-auto max-w-3xl">
           <Link
             href="/blog"
-            className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-primary transition-colors hover:underline"
+            className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-foreground transition-colors hover:underline"
           >
             <ArrowLeft className="size-4" />
             Back to Blog
           </Link>
 
           <div className="mb-4">
-            <span className="inline-flex h-5 items-center rounded-full bg-primary/10 px-2 text-xs font-medium text-primary">
+            <span className="inline-flex h-5 items-center rounded-full bg-primary/10 px-2 text-xs font-medium text-foreground">
               {post.category}
             </span>
           </div>
 
-          <h1 className="font-heading text-3xl font-bold tracking-tight text-[#256B4B] sm:text-4xl lg:text-5xl">
+          <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
             {post.title}
           </h1>
 
@@ -114,7 +114,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 {post.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex h-6 items-center rounded-full border border-primary/20 bg-primary/5 px-2.5 text-xs font-medium text-primary"
+                    className="inline-flex h-6 items-center rounded-full border border-primary/20 bg-primary/5 px-2.5 text-xs font-medium text-foreground"
                   >
                     {tag}
                   </span>
@@ -124,9 +124,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           )}
 
           {/* CTA */}
-          <div className="mt-12 rounded-xl bg-[#EAF6EF] p-8 text-center">
+          <div className="mt-12 rounded-xl bg-accent p-8 text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-              <Heart className="size-6 text-primary" />
+              <Heart className="size-6 text-foreground" />
             </div>
             <h2 className="font-heading text-xl font-bold">Support Our Work</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
@@ -135,7 +135,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </p>
             <Link
               href="/donate"
-              className="mt-4 inline-flex h-9 items-center justify-center rounded-lg bg-[#E8A825] px-4 text-sm font-medium text-[#21352B] transition-colors hover:bg-[#9A6A12] hover:text-white"
+              className="mt-4 inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Donate Now
             </Link>
@@ -145,7 +145,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <div className="mt-8">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-1 text-sm font-medium text-primary transition-colors hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-medium text-foreground transition-colors hover:underline"
             >
               <ArrowLeft className="size-4" />
               Back to Blog
@@ -153,6 +153,6 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </div>
         </article>
       </section>
-    </main>
+    </div>
   );
 }

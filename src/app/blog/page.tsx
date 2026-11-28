@@ -31,11 +31,11 @@ export default async function BlogPage() {
   const posts = await getBlogPosts();
 
   return (
-    <main className="min-h-screen bg-[#FAF6F1]">
+    <div className="min-h-screen bg-background">
       {/* Hero Section -- lighter hero with teal heading */}
-      <section className="bg-[#EAF6EF] px-4 py-16 sm:py-24">
+      <section className="bg-accent px-4 py-16 sm:py-24">
         <div className="mx-auto max-w-4xl text-center">
-          <h1 className="font-heading text-4xl font-bold tracking-tight text-[#256B4B] sm:text-5xl">
+          <h1 className="font-heading text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
             Our Blog
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
@@ -58,7 +58,7 @@ export default async function BlogPage() {
               <Card className="h-full border-t-4 border-primary transition-shadow group-hover:ring-2 group-hover:ring-primary/30">
                 <CardHeader>
                   <div className="mb-2">
-                    <span className="inline-flex h-5 items-center rounded-full bg-primary/10 px-2 text-xs font-medium text-primary">
+                    <span className="inline-flex h-5 items-center rounded-full bg-primary/10 px-2 text-xs font-medium text-foreground">
                       {post.category}
                     </span>
                   </div>
@@ -88,7 +88,7 @@ export default async function BlogPage() {
                 </CardContent>
 
                 <CardFooter>
-                  <span className="inline-flex items-center gap-1 text-sm font-medium text-primary transition-colors">
+                  <span className="inline-flex items-center gap-1 text-sm font-medium text-foreground transition-colors">
                     Read More
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                   </span>
@@ -98,6 +98,6 @@ export default async function BlogPage() {
           ))}
         </div>
       </section>
-    </main>
+    </div>
   );
 }

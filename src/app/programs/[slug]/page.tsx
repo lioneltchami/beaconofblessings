@@ -45,32 +45,32 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
 	);
 
 	return (
-		<main className="flex flex-col bg-[#FAF6F1]">
-			<section className="bg-[#EAF6EF] px-4 py-12 sm:py-20">
+		<div className="flex flex-col bg-background">
+			<section className="bg-accent px-4 py-12 sm:py-20">
 				<div className="mx-auto max-w-5xl">
 					<Link
 						href="/programs"
-						className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-[#256B4B]"
+						className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-muted-foreground"
 					>
 						<ArrowLeft className="h-4 w-4" />
 						Back to Programs
 					</Link>
-					<p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+					<p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-foreground">
 						{program.kicker}
 					</p>
-					<h1 className="mt-4 font-heading text-4xl font-bold tracking-tight text-[#256B4B] sm:text-5xl">
+					<h1 className="mt-4 font-heading text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
 						{program.title}
 					</h1>
-					<p className="mt-5 max-w-3xl text-lg leading-relaxed text-[#21352B]/75">
+					<p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground">
 						{program.summary}
 					</p>
-					<div className="mt-6 flex items-start gap-2 text-sm font-medium text-[#21352B]/70">
-						<MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+					<div className="mt-6 flex items-start gap-2 text-sm font-medium text-muted-foreground">
+						<MapPin className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
 						<span>{program.location}</span>
 					</div>
 					<Link
 						href={`/donate?program=${program.slug}`}
-						className="mt-8 inline-flex h-11 items-center justify-center rounded-lg bg-[#E8A825] px-5 text-sm font-semibold text-[#21352B] transition-colors hover:bg-[#F5D060]"
+						className="mt-8 inline-flex h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
 					>
 						{program.donationCta}
 					</Link>
@@ -80,9 +80,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
 			<section className="px-4 py-16">
 				<div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[1fr_0.9fr]">
 					<div className="space-y-6">
-						<Card className="rounded-lg bg-white shadow-sm">
+						<Card className="rounded-lg bg-card shadow-sm">
 							<CardHeader>
-								<CardTitle className="text-2xl text-[#256B4B]">
+								<CardTitle className="text-2xl text-foreground">
 									Who benefits
 								</CardTitle>
 							</CardHeader>
@@ -93,9 +93,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
 							</CardContent>
 						</Card>
 
-						<Card className="rounded-lg bg-white shadow-sm">
+						<Card className="rounded-lg bg-card shadow-sm">
 							<CardHeader>
-								<CardTitle className="text-2xl text-[#256B4B]">
+								<CardTitle className="text-2xl text-foreground">
 									What happens
 								</CardTitle>
 							</CardHeader>
@@ -103,7 +103,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
 								<ul className="space-y-3">
 									{program.whatHappens.map((item) => (
 										<li key={item} className="flex items-start gap-3 text-muted-foreground">
-											<CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-primary" />
+											<CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-foreground" />
 											<span>{item}</span>
 										</li>
 									))}
@@ -113,18 +113,18 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
 					</div>
 
 					<div className="space-y-6">
-						<Card className="rounded-lg border-t-4 border-t-[#E8A825] bg-white shadow-sm">
+						<Card className="rounded-lg border-t-4 border-t-primary bg-card shadow-sm">
 							<CardHeader>
-								<div className="flex items-center gap-2 text-[#9A6A12]">
-									<Gift className="h-5 w-5 text-[#9A6A12]" />
+								<div className="flex items-center gap-2 text-foreground">
+									<Gift className="h-5 w-5 text-foreground" />
 									<CardTitle className="text-2xl">What donations fund</CardTitle>
 								</div>
 							</CardHeader>
 							<CardContent>
 								<div className="space-y-4">
 									{program.giftUses.map((gift) => (
-										<div key={gift.amount} className="border-l-2 border-[#E8A825] pl-4">
-											<p className="font-semibold text-[#9A6A12]">{gift.amount}</p>
+										<div key={gift.amount} className="border-l-2 border-primary pl-4">
+											<p className="font-semibold text-foreground">{gift.amount}</p>
 											<p className="mt-1 text-sm leading-6 text-muted-foreground">
 												{gift.description}
 											</p>
@@ -134,10 +134,10 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
 							</CardContent>
 						</Card>
 
-						<Card className="rounded-lg bg-white shadow-sm">
+						<Card className="rounded-lg bg-card shadow-sm">
 							<CardHeader>
-								<div className="flex items-center gap-2 text-[#2D3A6E]">
-									<FileCheck2 className="h-5 w-5 text-primary" />
+								<div className="flex items-center gap-2 text-foreground">
+									<FileCheck2 className="h-5 w-5 text-foreground" />
 									<CardTitle className="text-2xl">Proof we keep</CardTitle>
 								</div>
 							</CardHeader>
@@ -145,7 +145,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
 								<ul className="space-y-3">
 									{program.proofPoints.map((item) => (
 										<li key={item} className="flex items-start gap-3 text-sm leading-6 text-muted-foreground">
-											<CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-primary" />
+											<CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-foreground" />
 											{item}
 										</li>
 									))}
@@ -156,14 +156,14 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
 				</div>
 			</section>
 
-			<section className="bg-[#EAF6EF] px-4 py-14">
+			<section className="bg-accent px-4 py-14">
 				<div className="mx-auto max-w-6xl">
-					<h2 className="font-heading text-3xl font-bold text-[#256B4B]">
+					<h2 className="font-heading text-3xl font-bold text-foreground">
 						Expected outcomes
 					</h2>
 					<div className="mt-6 grid gap-4 md:grid-cols-3">
 						{program.outcomes.map((outcome) => (
-							<div key={outcome} className="bg-white p-5 text-sm leading-6 text-muted-foreground shadow-sm">
+							<div key={outcome} className="bg-card p-5 text-sm leading-6 text-muted-foreground shadow-sm">
 								{outcome}
 							</div>
 						))}
@@ -173,7 +173,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
 
 			<section className="px-4 py-14">
 				<div className="mx-auto max-w-6xl">
-					<h2 className="font-heading text-2xl font-bold text-[#256B4B]">
+					<h2 className="font-heading text-2xl font-bold text-foreground">
 						Other programs
 					</h2>
 					<div className="mt-5 flex flex-wrap gap-3">
@@ -181,7 +181,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
 							<Link
 								key={item.slug}
 								href={`/programs/${item.slug}`}
-								className="inline-flex h-10 items-center rounded-lg border border-primary/20 bg-white px-4 text-sm font-semibold text-primary hover:bg-primary/5"
+								className="inline-flex h-10 items-center rounded-lg border border-primary/20 bg-card px-4 text-sm font-semibold text-foreground hover:bg-primary/5"
 							>
 								{item.title}
 							</Link>
@@ -189,6 +189,6 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
 					</div>
 				</div>
 			</section>
-		</main>
+		</div>
 	);
 }

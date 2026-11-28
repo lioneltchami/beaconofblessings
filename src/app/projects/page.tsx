@@ -10,7 +10,7 @@ import {
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { pageMetadata } from "@/lib/metadata";
 import {
@@ -48,18 +48,18 @@ export default async function ProjectsPage() {
   );
 
   return (
-    <main className="flex flex-col">
-      {/* Hero -- gradient with stats overlay feel */}
-      <section className="relative bg-gradient-to-br from-[#256B4B] via-[#2F7D5A] to-[#4FA778] py-20 sm:py-28">
+    <div className="flex flex-col">
+      {/* Projects overview */}
+      <section className="relative bg-brand-teal text-brand-ivory py-20 sm:py-28">
         <div className="mx-auto max-w-3xl px-4 text-center">
-          <h1 className="font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
+          <h1 className="font-heading text-4xl font-bold tracking-tight text-brand-ivory sm:text-5xl">
             {content.hero.title}
           </h1>
-          <div className="mx-auto mt-6 max-w-lg border-l-4 border-[#E8A825] pl-4 text-left">
-            <p className="text-lg italic leading-relaxed text-[#F5D060]">
+          <div className="mx-auto mt-6 max-w-lg border-l-4 border-primary pl-4 text-left">
+            <p className="text-lg italic leading-relaxed text-primary">
               &ldquo;{content.hero.verse?.text}&rdquo;
             </p>
-            <p className="mt-2 text-sm font-medium text-[#E8A825]">
+            <p className="mt-2 text-sm font-medium text-primary">
               &mdash; {content.hero.verse?.reference}
             </p>
           </div>
@@ -68,7 +68,7 @@ export default async function ProjectsPage() {
               href="#present-projects"
               className={cn(
                 buttonVariants({ size: "lg" }),
-                "bg-[#E8A825] text-[#21352B] hover:bg-[#F5D060]",
+                "bg-primary text-primary-foreground hover:bg-primary/90",
               )}
             >
               Present & Upcoming
@@ -77,7 +77,7 @@ export default async function ProjectsPage() {
               href="/projects/archive"
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
-                "border-white/40 bg-white/10 text-white hover:bg-white hover:text-[#256B4B]",
+                "border-brand-ivory/40 bg-brand-ivory/10 text-brand-ivory hover:bg-brand-ivory hover:text-brand-teal",
               )}
             >
               Past Projects Archive
@@ -87,7 +87,7 @@ export default async function ProjectsPage() {
       </section>
 
       {/* Impact Stats */}
-      <section className="bg-[#EAF6EF] py-12 sm:py-16">
+      <section className="bg-accent py-12 sm:py-16">
         <div className="mx-auto grid max-w-5xl grid-cols-2 gap-6 px-4 md:grid-cols-3">
           {metrics.map((stat) => {
             const Icon =
@@ -95,9 +95,9 @@ export default async function ProjectsPage() {
             return (
               <div key={stat.label} className="text-center">
                 <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                  <Icon className="h-6 w-6 text-primary" />
+                  <Icon className="h-6 w-6 text-foreground" />
                 </div>
-                <p className="text-2xl font-bold text-[#256B4B] sm:text-3xl">
+                <p className="text-2xl font-bold text-foreground sm:text-3xl">
                   {stat.value}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -110,9 +110,9 @@ export default async function ProjectsPage() {
       </section>
 
       {/* Current Projects */}
-      <section id="present-projects" className="scroll-mt-24 bg-white py-16 sm:py-20">
+      <section id="present-projects" className="scroll-mt-24 bg-card py-16 sm:py-20">
         <div className="mx-auto max-w-5xl px-4">
-          <h2 className="font-heading text-3xl font-bold tracking-tight text-[#256B4B]">
+          <h2 className="font-heading text-3xl font-bold tracking-tight text-foreground">
             {content.currentIntro?.title ?? "Current Projects"}
           </h2>
           <p className="mt-2 text-muted-foreground">
@@ -124,12 +124,12 @@ export default async function ProjectsPage() {
             {currentProjects.map((project) => (
               <Card
                 key={project.slug}
-                className="card-interactive border-t-4 border-primary bg-[#EAF6EF]/45"
+                className="card-interactive border-t-4 border-primary bg-card"
               >
                 <CardHeader>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <CardTitle className="text-xl">{project.title}</CardTitle>
+                      <h3 className="text-xl">{project.title}</h3>
                       <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                         <span className="inline-flex items-center gap-1">
                           <Calendar className="h-3.5 w-3.5" />
@@ -141,7 +141,7 @@ export default async function ProjectsPage() {
                         </span>
                       </div>
                     </div>
-                    <Badge className="shrink-0 border-primary/20 bg-primary text-white">
+                    <Badge className="shrink-0 border-primary/20 bg-primary text-primary-foreground">
                       Current
                     </Badge>
                   </div>
@@ -149,7 +149,7 @@ export default async function ProjectsPage() {
                 <CardContent>
                   <p className="text-muted-foreground">{project.description}</p>
                   <Separator className="my-5" />
-                  <h4 className="mb-3 text-sm font-semibold text-[#256B4B]">
+                  <h4 className="mb-3 text-sm font-semibold text-foreground">
                     What this project is working toward
                   </h4>
                   <ul className="space-y-2">
@@ -158,14 +158,14 @@ export default async function ProjectsPage() {
                         key={item}
                         className="flex items-start gap-2 text-sm text-muted-foreground"
                       >
-                        <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
                         {item}
                       </li>
                     ))}
                   </ul>
                   <Link
                     href={`/projects/${project.slug}`}
-                    className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#256B4B] hover:text-[#1F5E43]"
+                    className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-muted-foreground"
                   >
                     View project details
                   </Link>
@@ -177,14 +177,14 @@ export default async function ProjectsPage() {
       </section>
 
       {/* Archived Projects */}
-      <section id="project-archive" className="scroll-mt-24 bg-[#FAF6F1] py-16 sm:py-20">
+      <section id="project-archive" className="scroll-mt-24 bg-background py-16 sm:py-20">
         <div className="mx-auto max-w-5xl px-4">
-          <h2 className="font-heading text-3xl font-bold tracking-tight text-[#256B4B]">
+          <h2 className="font-heading text-3xl font-bold tracking-tight text-foreground">
             Project Archive
           </h2>
           <Link
             href="/projects/archive"
-            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#256B4B] hover:text-[#1F5E43]"
+            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-muted-foreground"
           >
             Open full project archive
           </Link>
@@ -201,7 +201,7 @@ export default async function ProjectsPage() {
                   <CardHeader>
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <CardTitle className="text-xl">{project.title}</CardTitle>
+                        <h3 className="text-xl">{project.title}</h3>
                         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                           <span className="inline-flex items-center gap-1">
                             <Calendar className="h-3.5 w-3.5" />
@@ -212,7 +212,7 @@ export default async function ProjectsPage() {
                           )}
                         </div>
                       </div>
-                      <Badge className="shrink-0 border-primary/20 bg-primary/10 text-primary">
+                      <Badge className="shrink-0 border-primary/20 bg-primary/10 text-foreground">
                         {outcomes.length ? "Verified outcomes" : "Outcomes pending"}
                       </Badge>
                     </div>
@@ -225,7 +225,7 @@ export default async function ProjectsPage() {
                             key={item}
                             className="flex items-start gap-2 text-sm text-muted-foreground"
                           >
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
                             {item}
                           </li>
                         ))}
@@ -235,7 +235,7 @@ export default async function ProjectsPage() {
                     )}
                     <Link
                       href={`/projects/${project.slug}`}
-                      className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#256B4B] hover:text-[#1F5E43]"
+                      className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-muted-foreground"
                     >
                       {outcomes.length ? "View archive record" : "View project details"}
                     </Link>
@@ -248,9 +248,9 @@ export default async function ProjectsPage() {
       </section>
 
       {/* Upcoming Projects */}
-      <section id="upcoming-projects" className="scroll-mt-24 bg-[#F5EFE6] py-16 sm:py-20">
+      <section id="upcoming-projects" className="scroll-mt-24 bg-muted py-16 sm:py-20">
         <div className="mx-auto max-w-5xl px-4">
-          <h2 className="font-heading text-3xl font-bold tracking-tight text-[#256B4B]">
+          <h2 className="font-heading text-3xl font-bold tracking-tight text-foreground">
             {content.upcomingIntro.title}
           </h2>
           <p className="mt-2 text-muted-foreground">
@@ -261,12 +261,12 @@ export default async function ProjectsPage() {
             {upcomingProjects.map((project) => (
               <Card
                 key={project.slug}
-                className="card-interactive border-t-4 border-[#E8A825]"
+                className="card-interactive border-t-4 border-primary"
               >
                 <CardHeader>
                   <div className="flex items-start justify-between gap-2">
-                    <CardTitle className="text-lg">{project.title}</CardTitle>
-                    <Badge className="shrink-0 border-[#E8A825]/30 bg-[#E8A825]/10 text-[#9A6A12]">
+                    <h3 className="text-lg">{project.title}</h3>
+                    <Badge className="shrink-0 border-primary/30 bg-primary/10 text-foreground">
                       Upcoming
                     </Badge>
                   </div>
@@ -289,14 +289,14 @@ export default async function ProjectsPage() {
                         key={item}
                         className="flex items-start gap-2 text-sm text-muted-foreground"
                       >
-                        <Heart className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E8A825]" />
+                        <Heart className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground" />
                         {item}
                       </li>
                     ))}
                   </ul>
                   <Link
                     href={`/projects/${project.slug}`}
-                    className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#9A6A12] hover:text-[#74500F]"
+                    className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-muted-foreground"
                   >
                     View project details
                   </Link>
@@ -308,12 +308,12 @@ export default async function ProjectsPage() {
       </section>
 
       {/* CTA */}
-      <section className="bg-gradient-to-br from-[#256B4B] via-[#2F7D5A] to-[#4FA778] py-16 sm:py-20">
+      <section className="bg-brand-teal text-brand-ivory py-16 sm:py-20">
         <div className="mx-auto max-w-2xl px-4 text-center">
-          <h2 className="font-heading text-3xl font-bold tracking-tight text-white">
+          <h2 className="font-heading text-3xl font-bold tracking-tight text-brand-ivory">
             {content.cta.title}
           </h2>
-          <p className="mt-4 text-lg text-[#EAF6EF]/80">
+          <p className="mt-4 text-lg text-brand-ivory/80">
             {content.cta.body}
           </p>
           <div className="mt-8">
@@ -321,7 +321,7 @@ export default async function ProjectsPage() {
               href={content.cta.ctas?.[0]?.href ?? "/donate"}
               className={cn(
                 buttonVariants({ size: "lg" }),
-                "bg-[#E8A825] text-[#21352B] hover:bg-[#9A6A12] hover:text-white",
+                "bg-primary text-primary-foreground hover:bg-primary/90",
               )}
             >
               {content.cta.ctas?.[0]?.label ?? "Donate Now"}
@@ -329,6 +329,6 @@ export default async function ProjectsPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

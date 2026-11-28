@@ -45,7 +45,7 @@ export function GalleryGrid({ albums }: GalleryGridProps) {
 		return (
 			<div className="text-center text-muted-foreground">
 				<p>No photo albums have been published yet.</p>
-				<Link href="/projects/archive" className="mt-3 inline-block font-semibold text-primary underline">
+				<Link href="/projects/archive" className="mt-3 inline-block font-semibold text-foreground underline">
 					View completed projects
 				</Link>
 			</div>
@@ -70,7 +70,7 @@ export function GalleryGrid({ albums }: GalleryGridProps) {
 							className={cn(
 								"rounded-full px-4 py-1.5 text-sm font-medium transition-all",
 								isActive
-									? "bg-[#2F7D5A] text-white shadow-sm"
+									? "bg-brand-teal text-brand-ivory shadow-sm"
 									: "bg-gray-100 text-gray-600 hover:bg-gray-200",
 							)}
 							aria-pressed={isActive}
@@ -105,7 +105,7 @@ export function GalleryGrid({ albums }: GalleryGridProps) {
 
 								<CardHeader>
 								<div className="flex items-center justify-between gap-2">
-									<span className="inline-flex items-center rounded-full bg-[#2F7D5A]/10 px-2.5 py-0.5 text-xs font-medium text-[#2F7D5A]">
+									<span className="inline-flex items-center rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground">
 										{album.category}
 									</span>
 									<span className="inline-flex items-center gap-1 text-xs text-muted-foreground">

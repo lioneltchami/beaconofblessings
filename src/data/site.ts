@@ -1,8 +1,8 @@
 export const siteConfig = {
   name: "Beacon of Blessings",
-  tagline: "Illuminating Futures Through Education",
+  tagline: "Helping children stay in school in Nigeria",
   description:
-    "Beacon of Blessings Charity Initiative helps children in vulnerable Nigerian communities stay in school through supplies, scholarships, digital learning, and local partnerships.",
+    "Beacon of Blessings Charity Initiative helps children stay in school in Nigeria. Read about our first school supplies outreach and learn how to partner with us.",
   url: "https://www.blessedbeaconcharity.org",
   email: "info@blessedbeaconcharity.org",
   phone: "",
@@ -14,6 +14,18 @@ export const siteConfig = {
     "Registered with the Corporate Affairs Commission (CAC), registration number 8271788",
   serviceArea: "Lagos communities, Nigeria",
 } as const;
+
+export const partnerLink = {
+  label: "Partner with us",
+  href: "/partner-with-us",
+} as const;
+
+export const sponsorshipSubject = "Corporate Sponsorship";
+
+export function isPartnerLink({ href, label }: { href: string; label: string }) {
+  return href === partnerLink.href || href === `${partnerLink.href}/` ||
+    /^(partners?|partner with us)$/i.test(label.trim());
+}
 
 export function getPublicPhone(value?: string | null) {
   const label = value?.trim();
@@ -53,7 +65,7 @@ export const socialLinks = [
 ] as const;
 
 export const impactStats = [
-  { value: "92+", label: "Children Equipped" },
+  { value: "92", label: "School Bags Purchased" },
   { value: "96", label: "Sandals Purchased" },
   { value: "N1.37M", label: "First Project Spend" },
   { value: "2024", label: "First Field Project" },

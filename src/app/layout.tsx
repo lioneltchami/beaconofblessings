@@ -22,13 +22,13 @@ const dmSerif = DM_Serif_Display({
 export const metadata: Metadata = {
 	metadataBase: new URL(siteOrigin),
 	title: {
-		default: "Beacon of Blessings — Illuminating Futures Through Education",
-		template: "%s | Beacon of Blessings",
+		default: siteConfig.legalName,
+		template: `%s | ${siteConfig.name}`,
 	},
 	description: siteConfig.description,
 };
 
-export const viewport: Viewport = { themeColor: "#2F7D5A" };
+export const viewport: Viewport = { themeColor: "#07343A" };
 
 const organizationJsonLd = {
 	"@context": "https://schema.org",
@@ -71,8 +71,16 @@ export default function RootLayout({
 						__html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
 					}}
 				/>
+				<a
+					href="#main-content"
+					className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:font-semibold focus:text-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+				>
+					Skip to content
+				</a>
 				<Header />
-				<main className="pt-16">{children}</main>
+				<main id="main-content" tabIndex={-1} className="pt-16">
+					{children}
+				</main>
 				<Footer />
 			</body>
 		</html>

@@ -1,125 +1,70 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
-import { homePageContent } from "@/data/pages";
-import { programs } from "@/data/programs";
-import { impactStats, impactStats as staticImpactStats } from "@/data/site";
+import { getApprovedHomePhoto } from "@/lib/sanity/queries";
 
-vi.mock("@/lib/sanity/queries", () => ({
-  getHomePage: vi.fn(() => Promise.resolve(homePageContent)),
-  getImpactStats: vi.fn(() => Promise.resolve([...staticImpactStats])),
-  getPrograms: vi.fn(() => Promise.resolve([...programs])),
-}));
+vi.mock("@/lib/sanity/queries", () => ({ getApprovedHomePhoto: vi.fn(async () => null) }));
 
 describe("HomePage", () => {
-  it("renders the hero h1 heading", async () => {
-    const result = await HomePage();
-    render(result);
-    expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: /help children stay in school/i,
-      }),
-    ).toBeInTheDocument();
-  });
+  it("leads with the official name, exact tagline, and partnership link", async () => {
+    render(await HomePage());
 
-  it("renders the site description text", async () => {
-    const result = await HomePage();
-    render(result);
-    // siteConfig.description is rendered in a <p> below the hero tagline
-    expect(
-      screen.getByText(
-        /turns faith into practical education support/i,
-      ),
-    ).toBeInTheDocument();
-  });
-
-  it("renders all four impact stats", async () => {
-    const result = await HomePage();
-    render(result);
-    for (const stat of impactStats) {
-      expect(screen.getByText(stat.value)).toBeInTheDocument();
-      expect(screen.getByText(stat.label)).toBeInTheDocument();
-    }
-  });
-
-  it("renders the mission section heading", async () => {
-    const result = await HomePage();
-    render(result);
-    expect(
-      screen.getByText(/simple mission\. visible follow-up/i),
-    ).toBeInTheDocument();
-  });
-
-  it("keeps the homepage lightweight instead of duplicating deeper pages", async () => {
-    const result = await HomePage();
-    render(result);
-    expect(document.body).toHaveTextContent(/specific gifts\. specific help/i);
-    expect(document.body).not.toHaveTextContent(/founder and leadership preview/i);
-    expect(document.body).not.toHaveTextContent(/2026 impact goals/i);
-    expect(document.body).not.toHaveTextContent(/story arc/i);
-    expect(document.body).not.toHaveTextContent(/donor proof standards/i);
-    expect(document.body).not.toHaveTextContent(/evidence-based donor trust/i);
-    expect(document.body).not.toHaveTextContent(/completed work should lead/i);
-  });
-
-  it("renders program titles without the old project archive", async () => {
-    const result = await HomePage();
-    render(result);
-    for (const program of programs) {
-      expect(screen.getByText(program.title)).toBeInTheDocument();
-    }
-  });
-
-  it("links each program card to its detail page", async () => {
-    const result = await HomePage();
-    render(result);
-    for (const program of programs) {
-      const link = screen.getByRole("link", { name: program.ctaLabel });
-      expect(link).toHaveAttribute("href", `/programs/${program.slug}`);
-    }
-  });
-
-  it("renders Give Now CTA links pointing to /donate", async () => {
-    const result = await HomePage();
-    render(result);
-    const giveLinks = screen.getAllByRole("link", { name: /give today/i });
-    expect(giveLinks.length).toBeGreaterThan(0);
-    for (const link of giveLinks) {
-      expect(link).toHaveAttribute("href", "/donate");
-    }
-  });
-
-  it("renders See the Impact link pointing to /impact", async () => {
-    const result = await HomePage();
-    render(result);
-    const impact = screen.getByRole("link", { name: /see the impact/i });
-    expect(impact).toBeInTheDocument();
-    expect(impact).toHaveAttribute("href", "/impact");
-  });
-
-  it("renders transparency link", async () => {
-    const result = await HomePage();
-    render(result);
-    const transparency = screen.getByRole("link", {
-      name: /review transparency commitments/i,
+    const hero = screen.getByRole("region", {
+      name: "Beacon of Blessings Charity Initiative",
     });
-    expect(transparency).toHaveAttribute("href", "/transparency");
+    expect(within(hero).getByRole("heading", { level: 1 })).toHaveTextContent(
+      /^Beacon of Blessings Charity Initiative$/,
+    );
+    expect(
+      within(hero).getByText("Helping children stay in school in Nigeria"),
+    ).toBeInTheDocument();
+    expect(within(hero).getByRole("link", { name: "Partner with us" }))
+      .toHaveAttribute("href", "/partner-with-us");
+    expect(within(hero).getAllByRole("link")).toHaveLength(1);
   });
 
-  it("renders Partner With Us link pointing to sponsor page", async () => {
-    const result = await HomePage();
-    render(result);
-    const partner = screen.getByRole("link", { name: /partner with us/i });
-    expect(partner).toBeInTheDocument();
-    expect(partner).toHaveAttribute("href", "/partner-with-us");
+  it("shows only the inherited classroom photo and labels it as illustrative", async () => {
+    render(await HomePage());
+
+    const photo = screen.getByRole("img", {
+      name: "Students seated in a classroom during a lesson",
+    });
+    expect(screen.getAllByRole("img")).toHaveLength(1);
+    expect(photo).toHaveAttribute("src", expect.stringContaining("pexels-photo-20333029"));
+    expect(photo).toHaveAccessibleDescription(
+      "Illustrative stock photo from Pexels. It does not show Beacon of Blessings participants or outreach.",
+    );
   });
 
-  it("renders View Programs link", async () => {
-    const result = await HomePage();
-    render(result);
-    const viewAll = screen.getByRole("link", { name: /view programs/i });
-    expect(viewAll).toBeInTheDocument();
-    expect(viewAll).toHaveAttribute("href", "/programs");
+  it("shows a published, approved Sanity photo with its own alt text", async () => {
+    vi.mocked(getApprovedHomePhoto).mockResolvedValueOnce({
+      src: "https://cdn.sanity.io/images/test/production/photo.jpg",
+      alt: "Boxes of supplies prepared for the outreach",
+    });
+    render(await HomePage());
+
+    expect(screen.getByRole("img", { name: "Boxes of supplies prepared for the outreach" }))
+      .toHaveAttribute("src", expect.stringContaining("cdn.sanity.io"));
+    expect(screen.queryByText(/illustrative stock photo/i)).not.toBeInTheDocument();
+  });
+
+  it("links directly to the documented outreach report before presenting future plans", async () => {
+    render(await HomePage());
+
+    const [hero, outreach, future] = screen.getAllByRole("region");
+    expect(hero).toHaveAccessibleName("Beacon of Blessings Charity Initiative");
+    expect(outreach).toHaveAccessibleName("2024 school supplies outreach");
+    expect(within(outreach).getByText("First documented outreach")).toBeInTheDocument();
+    expect(within(outreach).getByRole("link", { name: "Read the financial report (PDF)" }))
+      .toHaveAttribute(
+        "href",
+        "/documents/beacon-of-blessings-first-project-financial-report-2024.pdf",
+      );
+    expect(screen.queryByText(/children equipped|92\+/i)).not.toBeInTheDocument();
+
+    expect(future).toHaveAccessibleName("Future programs");
+    expect(within(future).getByText(/our plans include/i)).toBeInTheDocument();
+    expect(within(future).getByRole("link", { name: "Explore program plans" }))
+      .toHaveAttribute("href", "/programs");
   });
 });

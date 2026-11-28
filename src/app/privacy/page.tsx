@@ -14,17 +14,17 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="flex flex-col">
       {/* Hero */}
-      <section className="relative bg-[#256B4B] py-20 md:py-28">
+      <section className="relative bg-brand-teal py-20 md:py-28">
         <div className="mx-auto max-w-4xl px-4 text-center">
-          <h1 className="font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
+          <h1 className="font-heading text-4xl font-bold tracking-tight text-brand-ivory sm:text-5xl">
             Privacy Policy
           </h1>
-          <p className="mt-4 text-[#EAF6EF]/70">Last updated: {lastUpdated}</p>
+          <p className="mt-4 text-brand-ivory/70">Last updated: {lastUpdated}</p>
         </div>
       </section>
 
       {/* Content */}
-      <section className="bg-[#FAF6F1] py-16 md:py-24">
+      <section className="bg-background py-16 md:py-24">
         <div className="mx-auto max-w-3xl px-4">
           <div className="prose prose-neutral max-w-none space-y-8 text-foreground">
             <p className="text-lg text-muted-foreground">
@@ -34,7 +34,7 @@ export default function PrivacyPolicyPage() {
               safeguard your information when you visit our website{" "}
               <a
                 href={siteConfig.url}
-                className="font-medium text-primary hover:underline"
+                className="font-medium text-foreground hover:underline"
               >
                 {siteConfig.url}
               </a>
@@ -44,7 +44,7 @@ export default function PrivacyPolicyPage() {
             <Separator />
 
             <section id="donor-data">
-              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
                 Information We Collect
               </h2>
               <p className="mb-3 text-muted-foreground">
@@ -81,7 +81,7 @@ export default function PrivacyPolicyPage() {
             <Separator />
 
             <section>
-              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
                 How We Use Your Information
               </h2>
               <ul className="list-inside list-disc space-y-2 text-muted-foreground">
@@ -104,7 +104,7 @@ export default function PrivacyPolicyPage() {
             <Separator />
 
             <section>
-              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
                 Cookies
               </h2>
               <p className="text-muted-foreground">
@@ -119,7 +119,7 @@ export default function PrivacyPolicyPage() {
             <Separator />
 
             <section>
-              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
                 Third-Party Services
               </h2>
               <p className="text-muted-foreground">
@@ -135,7 +135,7 @@ export default function PrivacyPolicyPage() {
             <Separator />
 
             <section>
-              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
                 Data Security
               </h2>
               <p className="text-muted-foreground">
@@ -150,7 +150,7 @@ export default function PrivacyPolicyPage() {
             <Separator />
 
             <section>
-              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
                 Your Rights
               </h2>
               <p className="mb-3 text-muted-foreground">
@@ -176,7 +176,7 @@ export default function PrivacyPolicyPage() {
                 To exercise any of these rights, please contact us at{" "}
                 <a
                   href={`mailto:${siteConfig.email}`}
-                  className="font-medium text-primary hover:underline"
+                  className="font-medium text-foreground hover:underline"
                 >
                   {siteConfig.email}
                 </a>
@@ -187,7 +187,7 @@ export default function PrivacyPolicyPage() {
             <Separator />
 
             <section>
-              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
                 Children&apos;s Privacy
               </h2>
               <p className="text-muted-foreground">
@@ -201,7 +201,7 @@ export default function PrivacyPolicyPage() {
             <Separator />
 
             <section>
-              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
                 Changes to This Policy
               </h2>
               <p className="text-muted-foreground">
@@ -215,20 +215,20 @@ export default function PrivacyPolicyPage() {
             <Separator />
 
             <section>
-              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+              <h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
                 Contact Us
               </h2>
               <p className="text-muted-foreground">
                 If you have questions or concerns about this Privacy Policy,
                 please contact us at:
               </p>
-              <div className="mt-3 rounded-lg border bg-[#EAF6EF] p-4 text-sm">
+              <div className="mt-3 rounded-lg border bg-accent p-4 text-sm">
                 <p className="font-semibold">{siteConfig.name}</p>
                 <p className="text-muted-foreground">
                   Email:{" "}
                   <a
                     href={`mailto:${siteConfig.email}`}
-                    className="font-medium text-primary hover:underline"
+                    className="font-medium text-foreground hover:underline"
                   >
                     {siteConfig.email}
                   </a>

@@ -33,11 +33,6 @@ export const impactReport = {
 
 export const impactMetrics: ImpactMetric[] = [
 	{
-		value: "92+",
-		label: "Children Equipped",
-		detail: "School bags and related school-readiness supplies were purchased during the 2024 first project.",
-	},
-	{
 		value: "96",
 		label: "Sandals Purchased",
 		detail: "The financial report records 96 pairs of sandals purchased for the outreach.",

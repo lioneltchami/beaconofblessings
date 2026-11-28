@@ -1,3 +1,4 @@
+import { sponsorshipSubject } from "@/data/site";
 import type {
 	CardItem,
 	CTA,
@@ -6,6 +7,8 @@ import type {
 	PageHeroContent,
 	SectionContent,
 } from "@/lib/sanity/types";
+
+const sponsorshipInquiryHref = `/contact?subject=${encodeURIComponent(sponsorshipSubject)}`;
 
 export interface SponsorTier {
 	name: string;
@@ -46,7 +49,7 @@ export interface PartnerPageContent {
 export const sponsorTrustBar: MetricItem[] = [
 	{ value: "CAC 8271788", label: "Registered Charity Initiative" },
 	{ value: "N1,372,200", label: "First Project Fully Reported" },
-	{ value: "92+", label: "Children Equipped" },
+	{ value: "92", label: "School Bags Purchased" },
 	{ value: "2024", label: "First Field Project" },
 ];
 
@@ -70,7 +73,7 @@ export const sponsorDueDiligence: CardItem[] = [
 	{
 		title: "Child-safe evidence",
 		description:
-			"Project proof uses receipts, field notes, child-safe photos, and beneficiary counts without publicly naming children.",
+			"Project records can include receipts, field notes, and child-safe photos without publicly naming children.",
 		iconKey: "shield",
 		href: "/transparency",
 		ctaLabel: "Review standards",
@@ -173,7 +176,7 @@ export const sponsorProcess: SponsorProcessStep[] = [
 export const sponsorGiftUses: GiftUse[] = [
 	{
 		amount: "N25k",
-		title: "One child equipped",
+		title: "School-readiness support",
 		description: "Estimated school-readiness support tied to a named project pool.",
 	},
 	{
@@ -188,7 +191,7 @@ export const sponsorGiftUses: GiftUse[] = [
 	},
 ];
 
-export const partnerPageContent: PartnerPageContent = {
+export const partnerPageContent = {
 	hero: {
 		eyebrow: "Corporate giving and project sponsorship",
 		title: "Partner with Beacon of Blessings",
@@ -197,7 +200,7 @@ export const partnerPageContent: PartnerPageContent = {
 		ctas: [
 			{
 				label: "Request Sponsor Conversation",
-				href: "/contact?subject=Corporate%20Sponsorship",
+				href: sponsorshipInquiryHref,
 			},
 			{
 				label: "Download Sponsor Brief",
@@ -260,9 +263,9 @@ export const partnerPageContent: PartnerPageContent = {
 		ctas: [
 			{
 				label: "Request Sponsor Conversation",
-				href: "/contact?subject=Corporate%20Sponsorship",
+				href: sponsorshipInquiryHref,
 			},
 			{ label: "Review Transparency", href: "/transparency", variant: "outline" },
 		],
 	},
-};
+} satisfies PartnerPageContent;

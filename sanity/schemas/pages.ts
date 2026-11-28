@@ -61,7 +61,22 @@ export const homePage = {
   title: "Home Page",
   type: "document",
   fields: [
-    hero,
+    {
+      name: "approvedHeroPhoto",
+      title: "Approved homepage photo",
+      type: "image",
+      description: "Upload one Beacon of Blessings photo taken in Nigeria. Confirm permission to publish, including for identifiable children. Without approval, the homepage uses a labeled illustration.",
+      fields: [
+        {
+          name: "alt",
+          title: "Alternative text",
+          type: "string",
+          validation: (rule: { required: () => unknown }) => rule.required(),
+        },
+        { name: "approved", title: "Approved for public use", type: "boolean", initialValue: false },
+      ],
+    },
+    ...[hero,
     { name: "donorConfidence", title: "Donor Confidence", type: "object", fields: [
       { name: "eyebrow", title: "Eyebrow", type: "string" },
       { name: "title", title: "Title", type: "string" },
@@ -94,6 +109,7 @@ export const homePage = {
       { name: "ctas", title: "CTA Links", type: "array", of: [{ type: "object", fields: linkFields }] },
     ] },
     { name: "representativeImageNote", title: "Representative Image Note", type: "string" },
+    ].map((field) => ({ ...field, hidden: true })),
   ],
 };
 

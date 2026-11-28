@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { donatePageContent } from "@/data/pages";
 import { programs } from "@/data/programs";
+import { getPrograms } from "@/lib/sanity/queries";
 import { checkoutAvailability } from "@/lib/stripe";
 
 // Stub DonateForm so we do not pull in useFormStatus / checkout action in this
@@ -19,17 +20,17 @@ vi.mock("@/lib/sanity/queries", () => ({
 import DonatePage from "@/app/donate/page";
 
 describe("DonatePage", () => {
-	it("renders the main heading", async () => {
+	it("renders a support heading when online giving is unavailable", async () => {
 		render(await DonatePage());
 		expect(
-			screen.getByRole("heading", { level: 1, name: /make a difference/i }),
+			screen.getByRole("heading", { level: 1, name: /support our work/i }),
 		).toBeInTheDocument();
 	});
 
 	it("renders the impact section heading", async () => {
 		render(await DonatePage());
 		expect(
-			screen.getByText(/your donation makes an impact/i),
+			screen.getByRole("heading", { name: /what giving supports/i }),
 		).toBeInTheDocument();
 	});
 
@@ -48,11 +49,17 @@ describe("DonatePage", () => {
 		).toBeInTheDocument();
 	});
 
-	it("renders the 'Choose Your Gift' section heading", async () => {
+	it("renders the configured gift section and form only as regular checkout in live mode", async () => {
+		vi.mocked(checkoutAvailability).mockReturnValueOnce("live");
 		render(await DonatePage());
+		expect(
+			screen.getByRole("heading", { level: 1, name: /make a difference/i }),
+		).toBeInTheDocument();
 		expect(
 			screen.getByRole("heading", { name: /choose your gift/i }),
 		).toBeInTheDocument();
+		expect(screen.getByTestId("donate-form-stub")).toBeInTheDocument();
+		expect(screen.queryByText(/online donations are currently unavailable/i)).not.toBeInTheDocument();
 	});
 
 	it("renders trust point titles", async () => {
@@ -62,16 +69,21 @@ describe("DonatePage", () => {
 		expect(screen.getByText("Program-Focused Impact")).toBeInTheDocument();
 	});
 
-	it("renders the DonateForm placeholder", async () => {
+	it("labels test checkout and makes clear it cannot collect donations", async () => {
 		vi.mocked(checkoutAvailability).mockReturnValueOnce("test");
 		render(await DonatePage());
 		expect(screen.getByTestId("donate-form-stub")).toBeInTheDocument();
-		expect(screen.getByText(/test checkout only/i)).toBeInTheDocument();
+		expect(screen.getByText(/test checkout only. no real donations will be collected/i)).toBeInTheDocument();
 	});
 
-	it("does not render checkout by default", async () => {
+	it("offers sponsorship instead of checkout when disabled", async () => {
+		vi.mocked(getPrograms).mockClear();
 		render(await DonatePage());
+		expect(getPrograms).not.toHaveBeenCalled();
 		expect(screen.queryByTestId("donate-form-stub")).not.toBeInTheDocument();
+		expect(screen.queryByRole("heading", { name: /choose your gift/i })).not.toBeInTheDocument();
 		expect(screen.getByText(/online donations are currently unavailable/i)).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: /explore sponsorship/i })).toHaveAttribute("href", "/partner-with-us");
+		expect(screen.getByRole("link", { name: /view reports and registration documents/i })).toHaveAttribute("href", "/resources");
 	});
 });

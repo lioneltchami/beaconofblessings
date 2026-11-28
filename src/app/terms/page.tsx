@@ -14,24 +14,24 @@ export default function TermsOfServicePage() {
 	return (
 		<div className="flex flex-col">
 			{/* Hero */}
-			<section className="relative bg-[#256B4B] py-20 md:py-28">
+			<section className="relative bg-brand-teal py-20 md:py-28">
 				<div className="mx-auto max-w-4xl px-4 text-center">
-					<h1 className="font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
+					<h1 className="font-heading text-4xl font-bold tracking-tight text-brand-ivory sm:text-5xl">
 						Terms of Service
 					</h1>
-					<p className="mt-4 text-[#EAF6EF]/70">Last updated: {lastUpdated}</p>
+					<p className="mt-4 text-brand-ivory/70">Last updated: {lastUpdated}</p>
 				</div>
 			</section>
 
 			{/* Content */}
-			<section className="bg-[#FAF6F1] py-16 md:py-24">
+			<section className="bg-background py-16 md:py-24">
 				<div className="mx-auto max-w-3xl px-4">
 					<div className="prose prose-neutral max-w-none space-y-8 text-foreground">
 						<p className="text-lg text-muted-foreground">
 							Welcome to {siteConfig.name}. By accessing or using our website at{" "}
 							<a
 								href={siteConfig.url}
-								className="font-medium text-primary hover:underline"
+								className="font-medium text-foreground hover:underline"
 							>
 								{siteConfig.url}
 							</a>
@@ -42,7 +42,7 @@ export default function TermsOfServicePage() {
 						<Separator />
 
 						<section>
-							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
 								Acceptance of Terms
 							</h2>
 							<p className="text-muted-foreground">
@@ -51,7 +51,7 @@ export default function TermsOfServicePage() {
 								Terms of Service and our{" "}
 								<a
 									href="/privacy"
-									className="font-medium text-primary hover:underline"
+									className="font-medium text-foreground hover:underline"
 								>
 									Privacy Policy
 								</a>
@@ -63,7 +63,7 @@ export default function TermsOfServicePage() {
 						<Separator />
 
 						<section>
-							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
 								Use of Website
 							</h2>
 							<p className="mb-3 text-muted-foreground">
@@ -95,7 +95,7 @@ export default function TermsOfServicePage() {
 						<Separator />
 
 						<section>
-							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
 								Donations
 							</h2>
 							<p className="mb-3 text-muted-foreground">
@@ -109,7 +109,7 @@ export default function TermsOfServicePage() {
 									donation was made in error, please contact us within 7 days at{" "}
 									<a
 										href={`mailto:${siteConfig.email}`}
-										className="font-medium text-primary hover:underline"
+										className="font-medium text-foreground hover:underline"
 									>
 										{siteConfig.email}
 									</a>{" "}
@@ -130,7 +130,7 @@ export default function TermsOfServicePage() {
 						<Separator />
 
 						<section>
-							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
 								Intellectual Property
 							</h2>
 							<p className="text-muted-foreground">
@@ -146,7 +146,7 @@ export default function TermsOfServicePage() {
 						<Separator />
 
 						<section>
-							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
 								Limitation of Liability
 							</h2>
 							<p className="text-muted-foreground">
@@ -163,7 +163,7 @@ export default function TermsOfServicePage() {
 						<Separator />
 
 						<section>
-							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
 								Disclaimer
 							</h2>
 							<p className="text-muted-foreground">
@@ -179,7 +179,7 @@ export default function TermsOfServicePage() {
 						<Separator />
 
 						<section>
-							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
 								Governing Law
 							</h2>
 							<p className="text-muted-foreground">
@@ -194,7 +194,7 @@ export default function TermsOfServicePage() {
 						<Separator />
 
 						<section>
-							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
 								Changes to These Terms
 							</h2>
 							<p className="text-muted-foreground">
@@ -209,20 +209,20 @@ export default function TermsOfServicePage() {
 						<Separator />
 
 						<section>
-							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-[#256B4B]">
+							<h2 className="font-heading mb-3 text-2xl font-bold tracking-tight text-foreground">
 								Contact Us
 							</h2>
 							<p className="text-muted-foreground">
 								If you have any questions about these Terms of Service, please
 								contact us at:
 							</p>
-							<div className="mt-3 rounded-lg border bg-[#EAF6EF] p-4 text-sm">
+							<div className="mt-3 rounded-lg border bg-accent p-4 text-sm">
 								<p className="font-semibold">{siteConfig.name}</p>
 								<p className="text-muted-foreground">
 									Email:{" "}
 									<a
 										href={`mailto:${siteConfig.email}`}
-										className="font-medium text-primary hover:underline"
+										className="font-medium text-foreground hover:underline"
 									>
 										{siteConfig.email}
 									</a>

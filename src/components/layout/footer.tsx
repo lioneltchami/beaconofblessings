@@ -1,39 +1,40 @@
 import { ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
-import { Separator } from "@/components/ui/separator";
-import { getPublicPhone } from "@/data/site";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { getPublicPhone, isPartnerLink, partnerLink, siteConfig } from "@/data/site";
 import { getSiteSettings } from "@/lib/sanity/queries";
 
 export async function Footer() {
-  const siteConfig = await getSiteSettings();
-  const navLinks = siteConfig.navLinks ?? [];
-  const footerTrustLinks = siteConfig.footerTrustLinks ?? [];
-  const socialLinks = siteConfig.socialLinks ?? [];
-  const phone = getPublicPhone(siteConfig.phone);
+  const siteSettings = await getSiteSettings();
+  const navLinks = (siteSettings.navLinks ?? []).filter((link) => !isPartnerLink(link));
+  const footerTrustLinks = (siteSettings.footerTrustLinks ?? []).filter((link) => !isPartnerLink(link));
+  const socialLinks = siteSettings.socialLinks ?? [];
+  const phone = getPublicPhone(siteSettings.phone);
 
   return (
-    <footer className="text-white">
-      {/* Marigold accent stripe */}
-      <div className="h-1 bg-[#E8A825]" />
-
-      <div className="bg-[#2D3A6E]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <footer className="border-t border-border">
+      <div className="bg-card text-card-foreground">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           {/* Main grid */}
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {/* Column 1: Organization info */}
             <div className="space-y-4">
-              <h2 className="font-heading text-xl font-bold text-white">
-                {siteConfig.name}
-              </h2>
-              <p className="text-sm leading-relaxed text-white/75">
-                {siteConfig.description}
+              <div>
+                <h2 className="font-heading text-xl">{siteConfig.name}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{siteConfig.tagline}</p>
+              </div>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                We started with school supplies and community outreach. See what we have documented and how you can partner with us.
               </p>
-              <p className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs leading-relaxed text-white/75">
-                {siteConfig.registrationStatus}. Serving {siteConfig.serviceArea}.
+              <Link href={partnerLink.href} className={buttonVariants({ className: "min-h-11" })}>
+                {partnerLink.label}
+              </Link>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {siteSettings.registrationStatus}. Serving {siteSettings.serviceArea}.
               </p>
 
               {/* Social links */}
-              <div className="flex items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {socialLinks.map((link) => (
                   <a
                     key={link.label}
@@ -41,9 +42,9 @@ export async function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={link.label}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-xs font-medium text-white/70 transition-colors hover:bg-[#256B4B]/50 hover:text-[#F5D060]"
+                    className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
-                    <ExternalLink className="size-3" />
+                    <ExternalLink aria-hidden="true" className="size-3" />
                     {link.label}
                   </a>
                 ))}
@@ -52,7 +53,7 @@ export async function Footer() {
 
             {/* Column 2: Quick links */}
             <div className="space-y-4">
-              <h3 className="font-heading text-sm font-semibold uppercase tracking-wider text-white">
+              <h3 className="font-heading text-base">
                 Quick Links
               </h3>
               <nav aria-label="Footer navigation">
@@ -61,7 +62,7 @@ export async function Footer() {
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="text-sm text-white/75 transition-colors hover:text-white"
+                        className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                       >
                         {link.label}
                       </Link>
@@ -70,7 +71,7 @@ export async function Footer() {
                   <li>
                     <Link
                       href="/donate"
-                      className="text-sm font-medium text-[#E8A825] transition-colors hover:text-[#F5D060]"
+                      className="text-sm font-medium underline-offset-4 hover:underline"
                     >
                       Give Today
                     </Link>
@@ -81,7 +82,7 @@ export async function Footer() {
 
             {/* Column 3: Trust links */}
             <div className="space-y-4">
-              <h3 className="font-heading text-sm font-semibold uppercase tracking-wider text-white">
+              <h3 className="font-heading text-base">
                 Donor Trust
               </h3>
               <nav aria-label="Donor trust links">
@@ -90,7 +91,7 @@ export async function Footer() {
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="text-sm text-white/75 transition-colors hover:text-white"
+                        className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                       >
                         {link.label}
                       </Link>
@@ -99,7 +100,7 @@ export async function Footer() {
                   <li>
                     <Link
                       href="/transparency"
-                      className="text-sm text-white/75 transition-colors hover:text-white"
+                      className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                     >
                       Where Your Gift Goes
                     </Link>
@@ -110,71 +111,67 @@ export async function Footer() {
 
             {/* Column 4: Contact info */}
             <div className="space-y-4">
-              <h3 className="font-heading text-sm font-semibold uppercase tracking-wider text-white">
+              <h3 className="font-heading text-base">
                 Contact Us
               </h3>
               <ul className="space-y-3">
                 <li className="flex items-start gap-3">
-                  <Mail className="mt-0.5 size-4 shrink-0 text-[#E8A825]/70" />
+                  <Mail aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <a
-                    href={`mailto:${siteConfig.email}`}
-                    className="text-sm text-white/75 transition-colors hover:text-white"
+                    href={`mailto:${siteSettings.email}`}
+                    className="min-w-0 break-words text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                   >
-                    {siteConfig.email}
+                    {siteSettings.email}
                   </a>
                 </li>
                 {phone && (
                   <li className="flex items-start gap-3">
-                    <Phone className="mt-0.5 size-4 shrink-0 text-[#E8A825]/70" />
+                    <Phone aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                     <a
                       href={phone.href}
-                      className="text-sm text-white/75 transition-colors hover:text-white"
+                      className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                     >
                       {phone.label}
                     </a>
                   </li>
                 )}
                 <li className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-[#E8A825]/70" />
-                  <span className="text-sm text-white/75">
-                    {siteConfig.address}
+                  <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">
+                    {siteSettings.address}
                   </span>
                 </li>
               </ul>
-              <p className="text-xs text-white/50">
-                {siteConfig.officeHours}
+              <p className="text-xs text-muted-foreground">
+                {siteSettings.officeHours}
               </p>
             </div>
           </div>
-
-          {/* Bottom bar */}
-          <Separator className="my-8 bg-white/10" />
         </div>
       </div>
 
-      {/* Copyright area with darker teal */}
-      <div className="bg-[#173D2C]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-4 sm:flex-row sm:px-6 lg:px-8">
-          <p className="text-xs text-white/50">
-            &copy; {new Date().getFullYear()} {siteConfig.name}. All rights
+      <div className="border-t border-border bg-background">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <p className="text-xs text-muted-foreground">
+            &copy; {new Date().getFullYear()} {siteConfig.legalName}. All rights
             reserved.
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link
               href="/privacy"
-              className="text-xs text-white/50 transition-colors hover:text-white/80"
+              className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
               Privacy Policy
             </Link>
             <Link
               href="/terms"
-              className="text-xs text-white/50 transition-colors hover:text-white/80"
+              className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
               Terms of Service
             </Link>
             <Link
               href="/transparency"
-              className="text-xs text-white/50 transition-colors hover:text-white/80"
+              className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
               Transparency
             </Link>

@@ -32,6 +32,15 @@ describe("AboutPage", () => {
 		}
 	});
 
+	it("shows the original seal and identifies Nigeria as the current focus", async () => {
+		render(await AboutPage());
+		expect(screen.getByRole("img", { name: /official seal/i })).toHaveAttribute(
+			"src",
+			expect.stringContaining("beacon-seal.png"),
+		);
+		expect(screen.getByText("Current focus")).toBeInTheDocument();
+	});
+
 	it("renders each founder's role", async () => {
 		const result = await AboutPage();
 		render(result);

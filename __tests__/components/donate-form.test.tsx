@@ -56,7 +56,10 @@ describe("DonateForm", () => {
   it("switches to monthly-specific preset amount buttons", () => {
     render(<DonateForm />);
 
-    fireEvent.click(screen.getByRole("button", { name: /monthly/i }));
+    const monthly = screen.getByRole("button", { name: "Monthly" });
+    fireEvent.click(monthly);
+    expect(monthly).toHaveAttribute("aria-pressed", "true");
+    expect(getPresetButton(25)).toHaveAttribute("aria-pressed", "true");
 
     for (const amount of [10, 25, 50, 100, 250]) {
       expect(getPresetButton(amount)).toBeDefined();
@@ -137,25 +140,11 @@ describe("DonateForm", () => {
     expect(screen.queryByLabelText(/amount \(usd\)/i)).not.toBeInTheDocument();
   });
 
-  it("renders the impact description for each preset", () => {
+  it("describes support without promising recipient counts or guaranteed outcomes", () => {
     render(<DonateForm />);
-    // Use getAllByText because the $50 impact text also appears in the dynamic
-    // impact preview panel (default selection is $50).
-    expect(
-      screen.getAllByText(/supplies for 1 student/i).length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText(/textbooks for 5 students/i).length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText(/full school kit for 10 students/i).length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText(/sponsor a classroom for a term/i).length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText(/fund a community learning centre/i).length,
-    ).toBeGreaterThan(0);
+    expect(screen.getByText(/not guaranteed outcomes/i)).toBeInTheDocument();
+    expect(screen.getByText(/textbooks and learning materials/i)).toBeInTheDocument();
+    expect(screen.queryByText(/\d+ students?\b/i)).not.toBeInTheDocument();
   });
 
   it("renders the donation frequency label", () => {

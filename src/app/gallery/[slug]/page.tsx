@@ -41,33 +41,33 @@ export default async function AlbumPage({ params }: AlbumPageProps) {
   const photoCount = publishedAlbumPhotos(album.photos).length;
 
   return (
-    <main className="flex flex-col">
+    <div className="flex flex-col">
       {/* Hero */}
-      <section className="relative bg-gradient-to-br from-[#256B4B] via-[#2F7D5A] to-[#4FA778] py-16 sm:py-24">
+      <section className="relative bg-brand-teal text-brand-ivory py-16 sm:py-24">
         <div className="mx-auto max-w-4xl px-4">
           <Link
             href="/gallery"
-            className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-white/70 transition-colors hover:text-white"
+            className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand-ivory/70 transition-colors hover:text-brand-ivory"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Gallery
           </Link>
 
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white">
+            <span className="inline-flex items-center rounded-full bg-brand-ivory/15 px-3 py-1 text-xs font-medium text-brand-ivory">
               {album.category}
             </span>
           </div>
 
-          <h1 className="font-heading text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+          <h1 className="font-heading text-3xl font-bold tracking-tight text-brand-ivory sm:text-4xl lg:text-5xl">
             {album.title}
           </h1>
 
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#F5D060]">
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-primary">
             {album.description}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-[#EAF6EF]/70">
+          <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-brand-ivory/70">
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="h-4 w-4" />
               {album.date}
@@ -83,7 +83,7 @@ export default async function AlbumPage({ params }: AlbumPageProps) {
       </section>
 
       {/* Photo Grid */}
-      <section className="bg-[#FAF6F1] px-4 py-12 sm:py-16">
+      <section className="bg-background px-4 py-12 sm:py-16">
         <div className="mx-auto max-w-6xl">
           <AlbumPhotoGrid
             photos={album.photos}
@@ -92,6 +92,6 @@ export default async function AlbumPage({ params }: AlbumPageProps) {
         </div>
       </section>
 
-    </main>
+    </div>
   );
 }

@@ -35,6 +35,7 @@ Here is what Sanity Studio manages for the website:
 | What you see on the website                      | What it is called in Sanity Studio |
 | ------------------------------------------------ | ---------------------------------- |
 | Projects page (e.g., School Supplies Drive 2024) | **Project**                        |
+| Approved homepage photo                          | **Home Page**                      |
 | Blog posts                                       | **Blog Post**                      |
 | Gallery photos                                   | **Gallery Item**                   |
 | Resources / Documents (PDFs, reports)            | **Resource** (see Section 7)       |
@@ -74,6 +75,10 @@ After logging in, you will see the Studio dashboard. On the left side you will s
 ### How long does it take?
 
 After you click Publish, wait at least one minute, then open the public page. The first visit can still show the previous version while the site refreshes it. Check again before editing or publishing a second time.
+
+### Replacing the homepage illustration
+
+In **Home Page**, upload one **Approved homepage photo** taken by or for Beacon of Blessings in Nigeria. Confirm permission to publish, especially for identifiable children. Add alternative text that describes what's visible without naming children, turn on **Approved for public use**, and publish the document. Turning approval off restores the labeled illustration. The charity's name, tagline, primary link, and first-outreach report are maintained outside Studio.
 
 ### Drafts vs. Published
 
@@ -183,12 +188,7 @@ Examples:
 ---
 
 **⭐ Featured**
-A toggle (on/off switch) that determines whether this project appears prominently on the homepage.
-
-- Switch it **on** (toggle turns blue or green) to feature the project on the homepage.
-- Leave it **off** to keep it visible only on the Projects page.
-
-Tip: Feature only your 2–3 most important projects. Too many featured projects makes the homepage feel cluttered.
+A legacy field. It does not currently control placement on the website.
 
 ---
 
@@ -206,11 +206,9 @@ In the **Status** dropdown, select:
 
 Completed projects appear in one section on the Projects page; upcoming projects appear in another. The website handles the sorting automatically.
 
-### 4.5 — Feature a project on the homepage
+### 4.5 — How projects appear on the website
 
-Find the **Featured** field. It looks like a toggle switch or a checkbox. Turn it **on** to feature the project. The project will then appear in the "Our Projects" section on the homepage.
-
-To un-feature a project (remove it from the homepage but keep it on the Projects page), turn the Featured toggle **off**.
+The Projects page groups projects by lifecycle, using their status and dates. The homepage highlights the first documented outreach and is not affected by the **Featured** field.
 
 ### 4.6 — Upload a project image
 
@@ -451,7 +449,7 @@ When adding or updating a document, fill in:
 
 ### Updating the CAC registration banner
 
-The homepage and Resources page show a banner that highlights your CAC (Corporate Affairs Commission) registration number. To update the registration number displayed:
+The Resources and Transparency pages link to the CAC (Corporate Affairs Commission) registration certificate. To update the registration details displayed:
 
 Contact Lionel with:
 

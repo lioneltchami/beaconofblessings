@@ -85,21 +85,21 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 	const terms = project.termsOfReference;
 
 	return (
-		<main className="flex flex-col">
-			<section className="bg-[#EAF6EF] px-6 py-16 md:py-20">
+		<div className="flex flex-col">
+			<section className="bg-accent px-6 py-16 md:py-20">
 				<div className="mx-auto max-w-5xl">
 					<Link
 						href={isArchived ? "/projects/archive" : "/projects"}
-						className="inline-flex items-center gap-2 text-sm font-semibold text-[#256B4B] hover:text-[#1F5E43]"
+						className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-muted-foreground"
 					>
 						<ArrowLeft className="h-4 w-4" />
 						{isArchived ? "Back to archive" : "Back to projects"}
 					</Link>
 					<div className="mt-8 max-w-3xl">
-						<Badge className="bg-[#2F7D5A]/10 text-[#256B4B]">
+						<Badge className="bg-accent text-foreground">
 							{isArchived ? "Archived Project" : `${lifecycle} Project`}
 						</Badge>
-						<h1 className="mt-4 font-heading text-4xl tracking-tight text-[#21352B] sm:text-5xl">
+						<h1 className="mt-4 font-heading text-4xl tracking-tight text-foreground sm:text-5xl">
 							{project.title}
 						</h1>
 						<p className="mt-5 text-lg leading-8 text-muted-foreground">
@@ -111,7 +111,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 				</div>
 			</section>
 
-			<section className="bg-white px-6 py-16 md:py-20">
+			<section className="bg-card px-6 py-16 md:py-20">
 				<div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[0.72fr_0.28fr]">
 					<div>
 						<Card>
@@ -130,7 +130,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 												key={item}
 												className="flex gap-3 text-sm leading-6 text-muted-foreground"
 											>
-												{isArchived && <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#2F7D5A]" />}
+												{isArchived && <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-foreground" />}
 												{item}
 											</li>
 										))}
@@ -140,16 +140,16 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 						</Card>
 
 						{terms ? (
-							<Card className="mt-8 border-l-4 border-[#E8A825]">
+							<Card className="mt-8 border-l-4 border-primary">
 								<CardHeader>
 									<CardTitle>{terms.title ?? "Term of Reference"}</CardTitle>
 								</CardHeader>
 								<CardContent className="space-y-6">
 									{terms.projectLead ? (
-										<div className="flex items-start gap-3 rounded-lg bg-[#FAF6F1] p-4">
-											<UserRound className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6A12]" />
+										<div className="flex items-start gap-3 rounded-lg bg-background p-4">
+											<UserRound className="mt-0.5 h-5 w-5 shrink-0 text-foreground" />
 											<div>
-												<p className="text-sm font-semibold text-[#21352B]">
+												<p className="text-sm font-semibold text-foreground">
 													Project lead
 												</p>
 												<p className="text-sm text-muted-foreground">
@@ -160,7 +160,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 									) : null}
 									{terms.purpose ? (
 										<div>
-											<h2 className="text-sm font-semibold uppercase tracking-wide text-[#256B4B]">
+											<h2 className="text-sm font-semibold uppercase tracking-wide text-foreground">
 												Purpose
 											</h2>
 											<p className="mt-2 leading-7 text-muted-foreground">
@@ -170,11 +170,11 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 									) : null}
 									{terms.budget?.amount || terms.budget?.notes ? (
 										<div>
-											<h2 className="text-sm font-semibold uppercase tracking-wide text-[#256B4B]">
+											<h2 className="text-sm font-semibold uppercase tracking-wide text-foreground">
 												Budget and Control
 											</h2>
 											{terms.budget.amount ? (
-												<p className="mt-2 font-semibold text-[#21352B]">
+												<p className="mt-2 font-semibold text-foreground">
 													{terms.budget.amount}
 												</p>
 											) : null}
@@ -204,9 +204,9 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 						) : null}
 
 						{isArchived && archiveRecord && (archiveRecord.reportUrl || galleryHref) ? (
-							<Card className="mt-8 border-l-4 border-[#2F7D5A]">
+							<Card className="mt-8 border-l-4 border-border">
 								<CardHeader>
-									<div className="flex items-center gap-2 text-[#256B4B]">
+									<div className="flex items-center gap-2 text-foreground">
 										<Archive className="h-5 w-5" />
 										<CardTitle>Archive Record</CardTitle>
 									</div>
@@ -218,7 +218,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 												href={archiveRecord.reportUrl}
 												className={cn(
 													buttonVariants(),
-													"bg-[#2F7D5A] text-white hover:bg-[#256B4B]",
+													"bg-primary text-primary-foreground hover:bg-primary/90",
 												)}
 											>
 												<FileText className="h-4 w-4" />
@@ -246,14 +246,14 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 							</CardHeader>
 							<CardContent className="space-y-4 text-sm">
 								<div className="flex items-start gap-3">
-									<Calendar className="mt-0.5 h-4 w-4 text-[#2F7D5A]" />
+									<Calendar className="mt-0.5 h-4 w-4 text-foreground" />
 									<div>
 										<p className="font-semibold">{outcomesPending ? "Scheduled timeline" : "Timeline"}</p>
 										<p className="text-muted-foreground">{project.date}</p>
 									</div>
 								</div>
 								<div className="flex items-start gap-3">
-									<DollarSign className="mt-0.5 h-4 w-4 text-[#2F7D5A]" />
+									<DollarSign className="mt-0.5 h-4 w-4 text-foreground" />
 									<div>
 										<p className="font-semibold">{outcomesPending ? "Planned budget" : "Budget"}</p>
 										<p className="text-muted-foreground">{project.budget}</p>
@@ -261,7 +261,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 								</div>
 								{archiveAge ? (
 									<div className="flex items-start gap-3">
-										<Clock3 className="mt-0.5 h-4 w-4 text-[#2F7D5A]" />
+										<Clock3 className="mt-0.5 h-4 w-4 text-foreground" />
 										<div>
 											<p className="font-semibold">{project.archiveAfterDate ? "Archive date" : "Scheduled end date"}</p>
 											<p className="text-muted-foreground">
@@ -275,7 +275,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 					</aside>
 				</div>
 			</section>
-		</main>
+		</div>
 	);
 }
 
@@ -290,7 +290,7 @@ function TorList({
 
 	return (
 		<div>
-			<h2 className="text-sm font-semibold uppercase tracking-wide text-[#256B4B]">
+			<h2 className="text-sm font-semibold uppercase tracking-wide text-foreground">
 				{title}
 			</h2>
 			<ul className="mt-3 list-disc space-y-2 pl-4">

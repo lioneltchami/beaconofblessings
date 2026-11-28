@@ -33,7 +33,7 @@ export function AlbumPhotoGrid({
               onClick={() => setSelectedIndex(index)}
               className={cn(
                 "group overflow-hidden rounded-xl text-left ring-1 ring-foreground/10 transition-all duration-300",
-                "hover:scale-[1.02] hover:shadow-lg focus-visible:ring-2 focus-visible:ring-[#2F7D5A]",
+                "hover:scale-[1.02] hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring",
               )}
               aria-label={`View photo: ${photo.title}`}
             >

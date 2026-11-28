@@ -12,47 +12,20 @@ import type { SanityProgram } from "@/lib/sanity/types";
 import { cn } from "@/lib/utils";
 
 const oneTimePresets = [
-  { amount: 25, impact: "Supplies for 1 student" },
-  { amount: 50, impact: "Textbooks for 5 students" },
-  { amount: 100, impact: "A full school kit for 10 students" },
-  { amount: 250, impact: "Sponsor a classroom for a term" },
-  { amount: 500, impact: "Fund a community learning centre" },
+  { amount: 25, impact: "School supplies" },
+  { amount: 50, impact: "Textbooks and learning materials" },
+  { amount: 100, impact: "School-readiness kits" },
+  { amount: 250, impact: "Classroom support" },
+  { amount: 500, impact: "Community learning support" },
 ] as const;
 
 const monthlyPresets = [
   { amount: 10, impact: "Monthly notebooks and pencils" },
-  { amount: 25, impact: "Monthly supplies for 1 student" },
+  { amount: 25, impact: "Monthly school supplies" },
   { amount: 50, impact: "Monthly reading materials" },
   { amount: 100, impact: "Sustained classroom support" },
   { amount: 250, impact: "Ongoing community learning support" },
 ] as const;
-
-function getImpactText(
-  amount: number,
-  frequency: "one-time" | "monthly",
-): string {
-  if (amount <= 0) return "";
-  if (frequency === "monthly") {
-    if (amount < 25) return `Your $${amount}/month keeps essential supplies moving`;
-    if (amount < 50)
-      return `Your $${amount}/month supports supplies for ${Math.floor(amount / 25)} student${Math.floor(amount / 25) > 1 ? "s" : ""}`;
-    if (amount < 100)
-      return `Your $${amount}/month helps keep reading materials available`;
-    if (amount < 250)
-      return `Your $${amount}/month provides steady classroom support`;
-    return `Your $${amount}/month sustains community learning support`;
-  }
-  if (amount < 25) return `Your $${amount} helps provide basic school supplies`;
-  if (amount < 50)
-    return `Your $${amount} provides supplies for ${Math.floor(amount / 25)} student${Math.floor(amount / 25) > 1 ? "s" : ""}`;
-  if (amount < 100)
-    return `Your $${amount} provides textbooks for ${Math.floor(amount / 10)} students`;
-  if (amount < 250)
-    return `Your $${amount} provides full school kits for ${Math.floor(amount / 10)} students`;
-  if (amount < 500)
-    return `Your $${amount} sponsors ${Math.floor(amount / 250)} classroom${Math.floor(amount / 250) > 1 ? "s" : ""} for a term`;
-  return `Your $${amount} funds ${Math.floor(amount / 500)} community learning centre${Math.floor(amount / 500) > 1 ? "s" : ""}`;
-}
 
 function SubmitButton({
   amount,
@@ -70,7 +43,7 @@ function SubmitButton({
     <Button
       type="submit"
       disabled={pending || amount <= 0}
-      className="h-12 w-full gap-2 rounded-full bg-[#E8A825] text-base font-semibold text-[#1F352A] hover:bg-[#F5D060] hover:shadow-[0_0_12px_rgba(232,168,37,0.4)]"
+      className="h-auto min-h-12 w-full gap-2 whitespace-normal bg-primary py-3 text-base font-semibold text-primary-foreground hover:bg-primary/90"
     >
       {pending ? (
         <>
@@ -158,7 +131,7 @@ export function DonateForm({
               Donation Frequency
             </Label>
             {selectedProgram && (
-              <div className="mb-4 rounded-lg border border-[#2F7D5A]/20 bg-[#2F7D5A]/5 px-4 py-3 text-sm text-[#256B4B]">
+              <div className="mb-4 rounded-md border border-border bg-muted px-4 py-3 text-sm">
                 <span className="font-semibold">Program designation:</span>{" "}
                 {selectedProgram.title}
               </div>
@@ -166,11 +139,12 @@ export function DonateForm({
             <div className="flex rounded-lg border p-1">
               <button
                 type="button"
+                aria-pressed={frequency === "one-time"}
                 onClick={() => selectFrequency("one-time")}
                 className={cn(
                   "flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors",
                   frequency === "one-time"
-                    ? "bg-[#2F7D5A] text-white"
+                    ? "bg-brand-teal text-brand-ivory"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -178,11 +152,12 @@ export function DonateForm({
               </button>
               <button
                 type="button"
+                aria-pressed={frequency === "monthly"}
                 onClick={() => selectFrequency("monthly")}
                 className={cn(
                   "flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors",
                   frequency === "monthly"
-                    ? "bg-[#2F7D5A] text-white"
+                    ? "bg-brand-teal text-brand-ivory"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -194,13 +169,17 @@ export function DonateForm({
           {/* Amount Selection */}
           <div>
             <Label className="mb-3 text-base font-semibold">
-              Select Amount
+              Select Amount (USD)
             </Label>
+            <p className="mb-3 text-sm text-muted-foreground">
+              The examples below show types of support, not guaranteed outcomes.
+            </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {presets.map(({ amount, impact }) => (
                 <button
                   key={amount}
                   type="button"
+                  aria-pressed={!isCustom && selectedAmount === amount}
                   onClick={() => {
                     setSelectedAmount(amount);
                     setIsCustom(false);
@@ -209,18 +188,11 @@ export function DonateForm({
                   className={cn(
                     "rounded-lg border-2 p-4 text-left transition-all",
                     !isCustom && selectedAmount === amount
-                      ? "border-[#2F7D5A] bg-[#2F7D5A]/5 ring-2 ring-[#E8A825]/35"
+                      ? "border-foreground bg-muted"
                       : "border-border hover:border-muted-foreground/30",
                   )}
                 >
-                  <span
-                    className={cn(
-                      "text-xl font-bold",
-                      !isCustom && selectedAmount === amount
-                        ? "text-[#256B4B]"
-                        : undefined,
-                    )}
-                  >
+                  <span className="text-xl font-bold">
                     ${amount}
                   </span>
                   <span className="mt-1 block text-xs text-muted-foreground">
@@ -232,20 +204,16 @@ export function DonateForm({
               {/* Custom amount button */}
               <button
                 type="button"
+                aria-pressed={isCustom}
                 onClick={() => setIsCustom(true)}
                 className={cn(
                   "rounded-lg border-2 p-4 text-left transition-all",
                   isCustom
-                    ? "border-[#2F7D5A] bg-[#2F7D5A]/5 ring-2 ring-[#E8A825]/35"
+                    ? "border-foreground bg-muted"
                     : "border-border hover:border-muted-foreground/30",
                 )}
               >
-                <span
-                  className={cn(
-                    "text-xl font-bold",
-                    isCustom ? "text-[#256B4B]" : undefined,
-                  )}
-                >
+                <span className="text-xl font-bold">
                   Custom
                 </span>
                 <span className="mt-1 block text-xs text-muted-foreground">
@@ -281,13 +249,6 @@ export function DonateForm({
               </div>
             )}
           </div>
-
-          {/* Impact preview */}
-          {finalAmount > 0 && (
-            <div className="rounded-lg border border-[#2F7D5A]/20 bg-[#2F7D5A]/5 px-4 py-3 text-center text-sm font-medium text-[#256B4B]">
-              {getImpactText(finalAmount, frequency)}
-            </div>
-          )}
 
           {/* Donor Info (Optional) */}
           <div>
@@ -333,13 +294,13 @@ export function DonateForm({
             <SubmitButton amount={finalAmount} frequency={frequency} pending={pending} />
 
             {/* Trust badges */}
-            <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-[#2F7D5A]" />
+                <Lock aria-hidden="true" className="h-3.5 w-3.5" />
                 Secure payment
               </span>
               <span className="flex items-center gap-1.5">
-                <Shield className="h-3.5 w-3.5 text-[#2F7D5A]" />
+                <Shield aria-hidden="true" className="h-3.5 w-3.5" />
                 Powered by Stripe
               </span>
             </div>
@@ -355,7 +316,7 @@ export function DonateForm({
               &ldquo;Give, and it will be given to you. A good measure, pressed
               down, shaken together and running over, will be poured into your
               lap.&rdquo;
-              <cite className="mt-1 block text-xs font-medium not-italic text-[#2F7D5A]">
+              <cite className="mt-1 block text-xs font-medium not-italic">
                 &mdash; Luke 6:38
               </cite>
             </blockquote>
