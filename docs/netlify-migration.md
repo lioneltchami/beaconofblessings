@@ -14,30 +14,30 @@ Vercel configuration for rollback, but do not assume it serves the domain today.
    branch is `main` after merge and approval, not the relaunch branch. Never
    copy or import `.env` from the original checkout.
 2. In Netlify **Project configuration > Environment variables**, add only the
-   context-specific values below. Mark server credentials as secret. Never put
-   them in `netlify.toml`, CLI arguments, logs, or chat. Redeploy after changes.
+   context-specific values below. Use granular scopes and mark credentials as
+   secret where the plan supports it. On Free, keep production credentials in
+   the Production context only and leave snippet injection unconfigured.
+   Never put credentials in `netlify.toml`, CLI arguments, logs, or chat.
+   Redeploy after changes.
 
    | Names | Scope and values |
    | --- | --- |
-   | `NEXT_PUBLIC_SITE_URL` | Builds and Functions; HTTPS draft origin for preview, `https://www.blessedbeaconcharity.org` for production. Checkout uses it for redirects. |
+   | `NEXT_PUBLIC_SITE_URL` | Builds and Functions; set the public canonical origin to `https://www.blessedbeaconcharity.org`. |
    | `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SANITY_API_VERSION`, `SANITY_READ_TOKEN` | Builds and Functions; approved dataset and optional read-only token. Never reuse a writer token. |
    | `STRIPE_MODE`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Functions; `test` plus test-mode key and separate test signing secret in preview, `live` plus live equivalents only in production. Leave unset to disable until verified. |
+   | `STRIPE_CHECKOUT_URL`, `STRIPE_TEST_EMAIL_TO` | Functions; set the checkout return origin to the stable staging HTTPS URL in test mode. Set an approved staging recipient to verify test receipts and notifications. |
    | `CONTACT_FORM_ENABLED`, `RESEND_API_KEY`, `EMAIL_FROM`, `ORG_EMAIL` | Functions; leave contact disabled until the verified sender and approved recipient are configured. Use separate preview and production values. |
-   | `NEXT_PUBLIC_GA_ID` | Optional build value; use a test property or leave unset in staging. |
 
    For the initial information-only deployment, leave both `STRIPE_MODE` and
    `CONTACT_FORM_ENABLED` unset, with no Stripe or Resend credentials. Keep live
    payment values production-scoped only; never copy them into any draft.
 
-3. After integration approval, verify the CLI project with `netlify status`
-   and run `netlify deploy --context deploy-preview --alias relaunch-preview`.
-   Do not use `--prod` or `--prod-if-unlocked`. Use the HTTPS draft URL returned
-   by Netlify for the staging origin and Stripe test endpoint. A stable alias
-   can be reused when rebuilding with the correct origin. Netlify Secrets
-   Controller values are not available to local CLI builds. If a build needs a
-   protected Sanity token, use an approved cloud Deploy Preview with the token
-   scoped to Builds, or inject an approved preview-only token from a secret store
-   into the local build process without logging it.
+3. Use a Git-connected Netlify Deploy Preview for changes to the website.
+   Use the preview HTTPS URL for `STRIPE_CHECKOUT_URL` and the test webhook
+   destination. Preview can use the bundled content. If a trusted cloud
+   preview needs Sanity, use a separate Viewer token scoped to the preview
+   context. Manual deployment checks should include a dynamic route because a
+   successful static upload can still omit the Next.js server handler.
 4. Check the homepage, project list/archive/detail, CMS content if configured,
    optimized images, mobile navigation, and 404s. Confirm the preview serves
    `X-Robots-Tag: noindex` on both the homepage and a dynamic route, the Next.js
