@@ -17,6 +17,13 @@ describe("ImpactPage", () => {
 		expect(screen.getByText(/evidence we keep/i)).toBeInTheDocument();
 	});
 
+	it("shows only one clearly labeled illustration when using fallback imagery", async () => {
+		render(await ImpactPage());
+		expect(screen.getAllByRole("img")).toHaveLength(1);
+		expect(screen.getByText("Illustrative photo")).toBeInTheDocument();
+		expect(screen.getByText(/does not document Beacon's work/i)).toBeInTheDocument();
+	});
+
 	it("renders each impact metric", async () => {
 		render(await ImpactPage());
 

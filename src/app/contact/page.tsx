@@ -13,6 +13,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/contact-form";
+import { isStockPhoto } from "@/components/stock-photo-label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { getPublicPhone, siteConfig } from "@/data/site";
@@ -46,50 +47,40 @@ export default async function ContactPage() {
   const enabled = contactFormEnabled();
 
   return (
-    <div className="flex flex-col bg-[#FAF6F1]">
-      <section className="relative isolate overflow-hidden bg-[#EAF6EF] py-20 md:py-28">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10"
-          style={{
-            background:
-              "radial-gradient(circle at 78% 24%, rgba(232,168,37,0.18), transparent 34%), linear-gradient(120deg, rgba(234,246,239,0.96), rgba(250,246,241,0.98) 58%, rgba(238,240,248,0.92))",
-          }}
-        />
-        <div
-          className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#2F7D5A] via-[#E8A825] to-[#2D3A6E]"
-          aria-hidden="true"
-        />
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 lg:grid-cols-[1fr_0.75fr] lg:items-end">
+    <div className="flex flex-col bg-background">
+      <section className="border-b bg-muted py-16 md:py-20">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 lg:grid-cols-[1fr_0.75fr] lg:items-center">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-[#2F7D5A]/20 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#256B4B]">
+            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-foreground">
               <Mail className="h-3.5 w-3.5" />
               {content.hero.eyebrow}
             </p>
-            <h1 className="mt-6 max-w-3xl font-heading text-4xl font-bold tracking-tight text-[#21352B] sm:text-6xl">
+            <h1 className="mt-6 max-w-3xl font-heading text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
               {content.hero.title}
             </h1>
-            <p className="mt-5 max-w-2xl text-lg leading-8 text-[#21352B]/75">
+            <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
               {content.hero.body}
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-[#2F7D5A]/10 bg-white/85 shadow-[0_24px_80px_-56px_rgba(33,53,43,0.45)] backdrop-blur">
-            <div className="relative h-64">
-              <Image
-                src={content.responseWindow.image.src}
-                alt={content.responseWindow.image.alt}
-                fill
-                priority
-                sizes="(min-width: 1024px) 32vw, 100vw"
-                className="object-cover"
-              />
-            </div>
+          <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
+            {!isStockPhoto(content.responseWindow.image.src) && (
+              <div className="relative h-64">
+                <Image
+                  src={content.responseWindow.image.src}
+                  alt={content.responseWindow.image.alt}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 32vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+            )}
             <div className="p-5">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#9A6A12]">
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-foreground">
                 {content.responseWindow.label}
               </p>
-              <p className="mt-3 font-heading text-3xl text-[#256B4B]">
+              <p className="mt-3 font-heading text-3xl text-foreground">
                 {content.responseWindow.value}
               </p>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -104,10 +95,10 @@ export default async function ContactPage() {
         <div className="mx-auto grid max-w-6xl gap-8 px-4 lg:grid-cols-[0.8fr_1.2fr]">
           <aside className="space-y-5">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-foreground">
                 Direct contact
               </p>
-              <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#256B4B]">
+              <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight text-foreground">
                 Reach the team without friction.
               </h2>
               <p className="mt-3 leading-7 text-muted-foreground">
@@ -120,9 +111,9 @@ export default async function ContactPage() {
               {contactInfo.map((item) => (
                 <div
                   key={item.label}
-                  className="flex items-start gap-4 border border-[#2F7D5A]/10 bg-white/80 p-4 shadow-sm"
+                  className="flex items-start gap-4 border border-border bg-card p-4 shadow-sm"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#EAF6EF] text-primary">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent text-foreground">
                     <item.icon className="h-5 w-5" />
                   </div>
                   <div className="min-w-0">
@@ -132,12 +123,12 @@ export default async function ContactPage() {
                     {item.href ? (
                       <a
                         href={item.href}
-                        className="mt-1 block break-words font-semibold text-[#256B4B] hover:text-primary"
+                        className="mt-1 block break-words font-semibold text-foreground hover:text-foreground"
                       >
                         {item.value}
                       </a>
                     ) : (
-                      <p className="mt-1 font-semibold text-[#256B4B]">
+                      <p className="mt-1 font-semibold text-foreground">
                         {item.value}
                       </p>
                     )}
@@ -146,19 +137,19 @@ export default async function ContactPage() {
               ))}
             </div>
 
-            <p className="border-l-2 border-[#E8A825] pl-4 text-sm leading-6 text-muted-foreground">
+            <p className="border-l-2 border-primary pl-4 text-sm leading-6 text-muted-foreground">
               For urgent donation or receipt questions, include the Stripe
               checkout email and approximate donation date.
             </p>
           </aside>
 
           <div>
-            <Card className="border border-[#2F7D5A]/10 bg-white/90 p-0 shadow-[0_24px_80px_-56px_rgba(33,53,43,0.45)]">
+            <Card className="border border-border bg-card p-0 shadow-sm">
               <CardContent className="p-6 md:p-9">
-                <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+                <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-foreground">
                   Message
                 </p>
-                <h2 className="font-heading text-3xl font-bold tracking-tight text-[#256B4B]">
+                <h2 className="font-heading text-3xl font-bold tracking-tight text-foreground">
                   Send Us a Message
                 </h2>
                 {enabled ? (
@@ -178,13 +169,13 @@ export default async function ContactPage() {
 
       <Separator />
 
-      <section className="bg-[#F5EFE6] py-16 md:py-24">
+      <section className="bg-muted py-16 md:py-24">
         <div className="mx-auto max-w-6xl px-4">
           <div className="mb-10 max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-foreground">
               Choose your lane
             </p>
-            <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight text-[#256B4B]">
+            <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight text-foreground">
               Four useful ways to move the mission forward.
             </h2>
             <p className="mt-3 leading-7 text-muted-foreground">
@@ -203,18 +194,18 @@ export default async function ContactPage() {
                 <Link
                   key={item.title}
                   href={item.href ?? "/contact"}
-                  className="group border border-[#2F7D5A]/10 bg-white p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-[#2F7D5A]/25 hover:shadow-[0_22px_60px_-44px_rgba(33,53,43,0.45)]"
+                  className="group border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-ring/35 hover:shadow-sm"
                 >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#E8A825]/12 text-[#9A6A12]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-foreground">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-5 font-heading text-xl font-semibold text-[#256B4B]">
+                  <h3 className="mt-5 font-heading text-xl font-semibold text-foreground">
                     {item.title}
                   </h3>
                   <p className="mt-3 min-h-24 text-sm leading-6 text-muted-foreground">
                     {item.description}
                   </p>
-                  <div className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                  <div className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-foreground">
                     {item.ctaLabel}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </div>
@@ -223,10 +214,10 @@ export default async function ContactPage() {
             })}
           </div>
 
-          <div className="mt-12 grid gap-6 border-t border-[#2F7D5A]/10 pt-8 md:grid-cols-3">
+          <div className="mt-12 grid gap-6 border-t border-border pt-8 md:grid-cols-3">
             {content.trustNotes.map((note) => (
               <div key={note.title}>
-                <p className="font-heading text-lg font-semibold text-[#256B4B]">
+                <p className="font-heading text-lg font-semibold text-foreground">
                   {note.title}
                 </p>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -238,10 +229,10 @@ export default async function ContactPage() {
         </div>
       </section>
 
-      <section className="bg-[#21352B] px-4 py-14 text-white">
+      <section className="bg-brand-teal px-4 py-14 text-brand-ivory">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#F5D060]">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
               Prefer to review first?
             </p>
             <h2 className="mt-2 font-heading text-3xl font-bold">
@@ -251,13 +242,13 @@ export default async function ContactPage() {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href="/impact"
-              className="inline-flex h-11 items-center justify-center rounded-lg border border-white/20 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              className="inline-flex h-11 items-center justify-center rounded-lg border border-brand-ivory/20 px-5 text-sm font-semibold text-brand-ivory transition-colors hover:bg-brand-ivory/10"
             >
               View Impact
             </Link>
             <Link
               href="/transparency"
-              className="inline-flex h-11 items-center justify-center rounded-lg bg-[#E8A825] px-5 text-sm font-semibold text-[#21352B] transition-colors hover:bg-[#F5D060]"
+              className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Donor Trust
             </Link>

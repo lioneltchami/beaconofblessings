@@ -22,26 +22,26 @@ export default async function ProjectArchivePage() {
 	const archivedProjects = await getCompletedProjects();
 
 	return (
-		<main className="flex flex-col">
-			<section className="bg-[#21352B] px-6 py-20 text-white md:py-24">
+		<div className="flex flex-col">
+			<section className="bg-brand-teal px-6 py-20 text-brand-ivory md:py-24">
 				<div className="mx-auto max-w-4xl">
-					<div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E8A825]/15 text-[#F5D060]">
+					<div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary">
 						<Archive className="h-6 w-6" />
 					</div>
 					<h1 className="mt-6 font-heading text-4xl tracking-tight sm:text-5xl">
 						Project Archive
 					</h1>
-					<p className="mt-5 max-w-2xl text-lg leading-8 text-[#EAF6EF]/80">
+					<p className="mt-5 max-w-2xl text-lg leading-8 text-brand-ivory/80">
 						Browse past projects, with verified outcomes and reports where available.
 					</p>
 				</div>
 			</section>
 
-			<section className="bg-[#FAF6F1] px-6 py-16 md:py-20">
+			<section className="bg-background px-6 py-16 md:py-20">
 				<div className="mx-auto max-w-5xl">
 					<div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
 						<div>
-							<h2 className="font-heading text-3xl text-[#256B4B]">
+							<h2 className="font-heading text-3xl text-foreground">
 								Archived Projects
 							</h2>
 						</div>
@@ -49,7 +49,7 @@ export default async function ProjectArchivePage() {
 							href="/projects"
 							className={cn(
 								buttonVariants({ variant: "outline" }),
-								"border-[#2F7D5A] text-[#256B4B]",
+								"border-border text-foreground",
 							)}
 						>
 							View All Projects
@@ -65,7 +65,7 @@ export default async function ProjectArchivePage() {
 								return (
 									<Card
 										key={project.slug}
-										className="border-l-4 border-[#2F7D5A] bg-white"
+										className="border-l-4 border-border bg-card"
 									>
 										<CardHeader>
 											<div className="flex flex-wrap items-start justify-between gap-3">
@@ -88,7 +88,7 @@ export default async function ProjectArchivePage() {
 														)}
 													</div>
 												</div>
-												<Badge className="bg-[#2F7D5A]/10 text-[#256B4B]">
+												<Badge className="bg-accent text-foreground">
 													{hasOutcomes ? "Verified outcomes" : "Outcomes pending"}
 												</Badge>
 											</div>
@@ -102,7 +102,7 @@ export default async function ProjectArchivePage() {
 											<div className="mt-6 flex flex-wrap gap-3">
 												<Link
 													href={`/projects/${project.slug}`}
-													className="inline-flex items-center gap-2 text-sm font-semibold text-[#256B4B] hover:text-[#1F5E43]"
+													className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-muted-foreground"
 												>
 													{project.archiveRecord ? "View archive record" : "View project details"}
 													<ArrowRight className="h-4 w-4" />
@@ -110,7 +110,7 @@ export default async function ProjectArchivePage() {
 												{project.archiveRecord?.reportUrl ? (
 													<Link
 														href={project.archiveRecord.reportUrl}
-														className="inline-flex items-center gap-2 text-sm font-semibold text-[#2D3A6E] hover:text-[#1F2C58]"
+														className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-muted-foreground"
 													>
 														<FileText className="h-4 w-4" />
 														Final report
@@ -123,7 +123,7 @@ export default async function ProjectArchivePage() {
 							})}
 						</div>
 					) : (
-						<Card className="bg-white">
+						<Card className="bg-card">
 							<CardContent className="p-8">
 								<p className="text-muted-foreground">
 									No archived projects are available yet.
@@ -133,6 +133,6 @@ export default async function ProjectArchivePage() {
 					)}
 				</div>
 			</section>
-		</main>
+		</div>
 	);
 }

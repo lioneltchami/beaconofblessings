@@ -36,10 +36,10 @@ const fileTypeLabels: Record<Resource["fileType"], string> = {
 };
 
 const categoryBorderColors: Record<ResourceCategory, string> = {
-  registration: "border-l-[#2F7D5A]",
-  "annual-reports": "border-l-[#2D3A6E]",
-  "project-reports": "border-l-[#2D3A6E]",
-  policies: "border-l-[#E8A825]",
+  registration: "border-l-brand-teal",
+  "annual-reports": "border-l-brand-teal",
+  "project-reports": "border-l-brand-teal",
+  policies: "border-l-primary",
 };
 
 function formatDate(dateStr: string): string {
@@ -81,7 +81,7 @@ export function ResourceList({ resources }: ResourceListProps) {
               className={cn(
                 "rounded-full px-4 py-1.5 text-sm font-medium transition-all",
                 isActive
-                  ? "bg-[#2F7D5A] text-white shadow-sm"
+                  ? "bg-brand-teal text-brand-ivory shadow-sm"
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200",
               )}
               aria-pressed={isActive}
@@ -114,8 +114,8 @@ export function ResourceList({ resources }: ResourceListProps) {
             >
               <CardHeader>
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EAF6EF]">
-                    <Icon className="h-5 w-5 text-[#2F7D5A]" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent">
+                    <Icon className="h-5 w-5 text-foreground" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <CardTitle className="font-heading text-base leading-snug">

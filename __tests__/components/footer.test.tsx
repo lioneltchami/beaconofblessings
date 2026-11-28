@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Footer } from "@/components/layout/footer";
-import { footerTrustLinks, getPublicPhone, navLinks, siteConfig, socialLinks } from "@/data/site";
+import { footerTrustLinks, getPublicPhone, isPartnerLink, navLinks, siteConfig, socialLinks } from "@/data/site";
 
 vi.mock("@/lib/sanity/queries", () => ({
   getSiteSettings: vi.fn(() =>
@@ -10,8 +10,9 @@ vi.mock("@/lib/sanity/queries", () => ({
       _type: "siteConfig",
       ...siteConfig,
       logoInitials: "BB",
-      navLinks,
-      footerTrustLinks,
+      legalName: "Outdated CMS legal name",
+      navLinks: navLinks.filter((link) => !isPartnerLink(link)),
+      footerTrustLinks: footerTrustLinks.filter((link) => !isPartnerLink(link)),
       socialLinks,
     }),
   ),
@@ -52,10 +53,10 @@ describe("Footer", () => {
     render(await Footer());
     const nav = screen.getByRole("navigation", { name: /footer navigation/i });
     expect(nav).toBeInTheDocument();
-    for (const link of navLinks) {
+    for (const link of navLinks.filter((link) => !isPartnerLink(link))) {
       expect(
-        screen.getAllByRole("link", { name: link.label }).length,
-      ).toBeGreaterThan(0);
+        within(nav).getByRole("link", { name: link.label }),
+      ).toHaveAttribute("href", link.href);
     }
   });
 
@@ -96,11 +97,13 @@ describe("Footer", () => {
     ).toHaveAttribute("href", "/projects/archive");
   });
 
-  it("renders copyright text with the organization name (multiple occurrences allowed)", async () => {
+  it("uses the official legal name in copyright", async () => {
     render(await Footer());
-    // The org name appears both as a heading and in copyright text;
-    // use getAllByText to verify at least one occurrence exists
-    const matches = screen.getAllByText(new RegExp(siteConfig.name, "i"));
-    expect(matches.length).toBeGreaterThan(0);
+    expect(screen.getByText(/Beacon of Blessings Charity Initiative\. All rights reserved\./)).toBeInTheDocument();
+  });
+
+  it("renders the sponsor CTA even when CMS navigation has no partner links", async () => {
+    render(await Footer());
+    expect(screen.getByRole("link", { name: "Partner with us" })).toHaveAttribute("href", "/partner-with-us");
   });
 });

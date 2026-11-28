@@ -19,33 +19,33 @@ export default async function ResourcesPage() {
     getResources(),
   ]);
   return (
-    <main className="flex flex-col">
+    <div className="flex flex-col">
       {/* Hero */}
-      <section className="relative bg-[#256B4B] py-20 sm:py-28">
+      <section className="relative bg-brand-teal py-20 sm:py-28">
         <div
-          className="absolute left-0 top-0 h-1.5 w-full bg-[#E8A825]"
+          className="absolute left-0 top-0 h-1.5 w-full bg-primary"
           aria-hidden="true"
         />
         <div className="mx-auto max-w-3xl px-4 text-center">
-              <h1 className="font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
+              <h1 className="font-heading text-4xl font-bold tracking-tight text-brand-ivory sm:text-5xl">
                 {content.hero.title}
               </h1>
-              <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-[#EAF6EF]/80">
+              <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-brand-ivory/80">
             {content.hero.body}
               </p>
         </div>
       </section>
 
       {/* Registration Banner */}
-      <section className="bg-[#FAF6F1] py-12 sm:py-16">
+      <section className="bg-background py-12 sm:py-16">
         <div className="mx-auto max-w-3xl px-4">
-          <div className="rounded-xl border-2 border-[#2D3A6E]/20 bg-white p-6 shadow-sm sm:p-8">
+          <div className="rounded-xl border-2 border-border bg-card p-6 shadow-sm sm:p-8">
             <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#2D3A6E]/10">
-                <BadgeCheck className="h-7 w-7 text-[#2D3A6E]" />
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent">
+                <BadgeCheck className="h-7 w-7 text-foreground" />
               </div>
               <div>
-                <h2 className="font-heading text-xl font-bold text-[#2D3A6E]">
+                <h2 className="font-heading text-xl font-bold text-foreground">
                   {content.registrationBanner.title}
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -58,9 +58,9 @@ export default async function ResourcesPage() {
       </section>
 
       {/* Documents */}
-      <section className="bg-[#F5EFE6] py-16 sm:py-20">
+      <section className="bg-muted py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="font-heading text-center text-3xl font-bold tracking-tight text-[#256B4B]">
+          <h2 className="font-heading text-center text-3xl font-bold tracking-tight text-foreground">
             {content.documentsIntro.title}
           </h2>
           <Separator className="mx-auto my-8 max-w-xs" />
@@ -69,15 +69,15 @@ export default async function ResourcesPage() {
       </section>
 
       {/* Project Timeline Link */}
-      <section className="bg-white py-12">
+      <section className="bg-card py-12">
         <div className="mx-auto max-w-4xl px-4">
-          <div className="flex flex-col items-start justify-between gap-5 border-l-4 border-[#2F7D5A] bg-[#EAF6EF]/60 p-6 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-5 border-l-4 border-border bg-accent p-6 sm:flex-row sm:items-center">
             <div className="flex gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white text-[#2F7D5A] shadow-sm">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-card text-foreground shadow-sm">
                 <CalendarClock className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="font-heading text-xl font-bold text-[#256B4B]">
+                <h2 className="font-heading text-xl font-bold text-foreground">
                   Project Timeline
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -98,9 +98,9 @@ export default async function ResourcesPage() {
       </section>
 
       {/* CTA */}
-      <section className="bg-[#FAF6F1] py-16 sm:py-20">
+      <section className="bg-background py-16 sm:py-20">
         <div className="mx-auto max-w-2xl px-4 text-center">
-          <h2 className="font-heading text-2xl font-bold tracking-tight text-[#256B4B]">
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground">
             {content.cta.title}
           </h2>
           <p className="mt-3 text-muted-foreground">
@@ -117,6 +117,6 @@ export default async function ResourcesPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

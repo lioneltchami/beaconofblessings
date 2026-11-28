@@ -7,9 +7,13 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-ivory: var(--brand-ivory);
+  --color-brand-amber: var(--brand-amber);
+  --color-brand-dark: var(--brand-dark);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-heading);
+  --font-heading: var(--font-heading, Georgia, serif);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,126 +52,74 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* ==========================================================================
-   "Growing Light" Light Theme
-   Growth Green + Trust Indigo + Donate Gold + Heritage Clay
-   ========================================================================== */
-
 :root {
-  --background: #faf6f1;
-  --foreground: #21352b;
-  --card: #ffffff;
-  --card-foreground: #21352b;
-  --popover: #ffffff;
-  --popover-foreground: #21352b;
-  --primary: #2f7d5a;
-  --primary-foreground: #ffffff;
-  --secondary: #f5efe6;
-  --secondary-foreground: #21352b;
-  --muted: #edf2e9;
-  --muted-foreground: #607267;
-  --accent: #e8a825;
-  --accent-foreground: #21352b;
-  --destructive: #dc2626;
-  --border: #e5ddd2;
-  --input: #e5ddd2;
-  --ring: #2f7d5a;
-  --chart-1: #2f7d5a;
-  --chart-2: #e8a825;
-  --chart-3: #2d3a6e;
-  --chart-4: #d4795f;
-  --chart-5: #f5d060;
-  --radius: 0.625rem;
-  --sidebar: #f5efe6;
-  --sidebar-foreground: #21352b;
-  --sidebar-primary: #2f7d5a;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f5efe6;
-  --sidebar-accent-foreground: #21352b;
-  --sidebar-border: #e5ddd2;
-  --sidebar-ring: #2f7d5a;
-}
+  --brand-teal: #07343a;
+  --brand-ivory: #fbf8f1;
+  --brand-amber: #ffa000;
+  --brand-dark: #04282d;
 
-/* ==========================================================================
-   "Growing Light" Dark Theme
-   ========================================================================== */
+  --background: var(--brand-ivory);
+  --foreground: var(--brand-dark);
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --primary: var(--brand-amber);
+  --primary-foreground: var(--brand-teal);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --muted: #f1eee6;
+  --muted-foreground: #4d6666;
+  --accent: #e5eeed;
+  --accent-foreground: var(--foreground);
+  --destructive: #b42318;
+  --border: #c4ceca;
+  --input: #7c8e8a;
+  --ring: var(--brand-teal);
+  --chart-1: var(--brand-teal);
+  --chart-2: var(--brand-amber);
+  --chart-3: #3c7778;
+  --chart-4: #a55739;
+  --chart-5: #658257;
+  --radius: 0.5rem;
+  --sidebar: var(--muted);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  /* Compatibility for loading.tsx and error.tsx until those routes migrate. */
+  --brand-primary: var(--brand-teal);
+  --brand-primary-50: var(--accent);
+  --brand-primary-deep: var(--brand-dark);
+}
 
 .dark {
-  --background: #0d1f19;
-  --foreground: #faf6f1;
-  --card: #142c23;
-  --card-foreground: #faf6f1;
-  --popover: #142c23;
-  --popover-foreground: #faf6f1;
-  --primary: #6fb98f;
-  --primary-foreground: #081510;
-  --secondary: #18372c;
-  --secondary-foreground: #faf6f1;
-  --muted: #1b3a30;
-  --muted-foreground: #a8b8ae;
-  --accent: #f5d060;
-  --accent-foreground: #081510;
-  --destructive: #ef4444;
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.15);
-  --ring: #6fb98f;
-  --chart-1: #6fb98f;
-  --chart-2: #f5d060;
-  --chart-3: #4a5a9e;
-  --chart-4: #e8a825;
-  --chart-5: #c05a3c;
-  --sidebar: #142c23;
-  --sidebar-foreground: #faf6f1;
-  --sidebar-primary: #6fb98f;
-  --sidebar-primary-foreground: #081510;
-  --sidebar-accent: #18372c;
-  --sidebar-accent-foreground: #faf6f1;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #6fb98f;
-}
-
-/* ==========================================================================
-   Brand Tokens — "Growing Light" palette
-   ========================================================================== */
-
-:root {
-  /* Primary: growth green */
-  --brand-primary: #2f7d5a;
-  --brand-primary-light: #4fa778;
-  --brand-primary-dark: #256b4b;
-  --brand-primary-deep: #1f5e43;
-  --brand-primary-50: #eaf6ef;
-
-  /* Secondary: trust indigo */
-  --brand-secondary: #2d3a6e;
-  --brand-secondary-light: #4a5a9e;
-
-  /* Accent: donate gold */
-  --brand-accent: #e8a825;
-  --brand-accent-light: #f5d060;
-  --brand-accent-dark: #b8861e;
-
-  /* Heritage clay */
-  --brand-terracotta: #c05a3c;
-  --brand-terracotta-light: #d4795f;
-  --brand-terracotta-dark: #8b3a24;
-
-  /* Warm neutrals */
-  --brand-cream: #faf6f1;
-  --brand-warm-gray: #f5efe6;
-  --brand-ink: #21352b;
-
-  /* Supporting scales */
-  --brand-growth-100: #d7eee1;
-  --brand-growth-200: #b7dfc8;
-  --brand-growth-300: #88c9a3;
-  --brand-growth-950: #123828;
-  --brand-gold-50: #fff9e6;
-  --brand-gold-100: #fef0c3;
-  --brand-gold-200: #fde08a;
-  --brand-gold-400: #f0c030;
-  --brand-gold-800: #8a6516;
-  --brand-gold-900: #5c440e;
+  --background: var(--brand-dark);
+  --foreground: var(--brand-ivory);
+  --card: var(--brand-teal);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --muted: #164248;
+  --muted-foreground: #bfd1cf;
+  --accent: #205057;
+  --accent-foreground: var(--foreground);
+  --destructive: #ffaaa2;
+  --border: #416269;
+  --input: #819c9d;
+  --ring: var(--brand-ivory);
+  --sidebar: var(--muted);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 /* ==========================================================================
@@ -176,24 +128,44 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
-    background-image:
-      linear-gradient(90deg, rgba(47, 125, 90, 0.035) 1px, transparent 1px),
-      linear-gradient(180deg, rgba(45, 58, 110, 0.025) 1px, transparent 1px);
-    background-size: 44px 44px;
+    @apply bg-background text-base leading-relaxed text-foreground;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
   html {
     @apply font-sans;
-    scroll-behavior: smooth;
+  }
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-heading, Georgia, serif);
+    font-synthesis-weight: none;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  :where(p a[href]:not([class])) {
+    @apply underline underline-offset-4;
+  }
+  :where(.dark, .bg-brand-teal, .bg-brand-dark) {
+    --focus-outline: var(--brand-ivory);
+    --focus-halo: var(--brand-teal);
+  }
+  :where(:focus-visible) {
+    /* The two bands remain visible on both light and dark surfaces. */
+    outline: 2px solid var(--focus-outline, var(--brand-teal));
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-halo, var(--brand-ivory));
+  }
+  @media (forced-colors: active) {
+    :where(:focus-visible) {
+      outline-color: Highlight;
+    }
   }
   ::selection {
-    background: rgba(232, 168, 37, 0.45);
-    color: #21352b;
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
 }
 
@@ -209,7 +181,9 @@
 }
 .card-interactive:hover {
   transform: translateY(-3px);
-  box-shadow: 0 18px 40px -24px rgba(44, 24, 16, 0.45);
+}
+.card-interactive:hover:not(:focus-visible) {
+  box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--brand-dark) 45%, transparent);
 }
 
 /* ==========================================================================
