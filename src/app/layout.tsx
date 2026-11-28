@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Serif_Display, Inter } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -27,6 +27,8 @@ export const metadata: Metadata = {
 	},
 	description: siteConfig.description,
 };
+
+export const viewport: Viewport = { themeColor: "#2F7D5A" };
 
 const organizationJsonLd = {
 	"@context": "https://schema.org",
@@ -60,18 +62,15 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="en">
-			<head>
-				<meta name="theme-color" content="#2F7D5A" />
-				<script
-					type="application/ld+json"
-					dangerouslySetInnerHTML={{
-						__html: JSON.stringify(organizationJsonLd),
-					}}
-				/>
-			</head>
 			<body
 				className={`${inter.variable} ${dmSerif.variable} min-h-screen bg-background font-sans antialiased`}
 			>
+				<script
+					type="application/ld+json"
+					dangerouslySetInnerHTML={{
+						__html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
+					}}
+				/>
 				<Header />
 				<main className="pt-16">{children}</main>
 				<Footer />

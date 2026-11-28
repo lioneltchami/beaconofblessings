@@ -22,16 +22,17 @@ separate Sanity Studio and sign in with their own accounts.
 
 3. An authorized project administrator or developer can create the token in
    **Sanity Manage > Project > Settings > API > Tokens > Add API token**.
-   Store it directly as a secret in Netlify; do not post its value in chat or
+   Store it directly in Netlify; do not post its value in chat or
    use a `NEXT_PUBLIC_` prefix. For local website testing, set these same
    variables in the site's ignored `.env.local`. Do not copy the original
    checkout's `.env` to Netlify. The website does not use `SANITY_TOKEN`,
    which has historically held an editor credential.
 
-Netlify Free does not support selecting Builds and Functions separately.
-Leave the Viewer token unset until the site's plan supports scoped secrets.
-Use the production context only unless an approved, trusted cloud preview
-needs its own Viewer token. Do not broaden scopes to work around the plan.
+On this Free site, store the dedicated Viewer token as a standard variable
+with exactly one **Production** value. Leave all-context, deploy-preview,
+branch, and development values unset. Default scopes include post-processing,
+so keep snippet injection unconfigured. This variable is not write-only;
+do not export or log production environment values.
 
 Without a Viewer token, the site can only read documents available to
 anonymous users. Even a public dataset can return fewer documents without
