@@ -25,6 +25,7 @@ describe("ResourceList", () => {
       "href",
       "/documents/report.pdf",
     );
+    expect(screen.getByText("30 January 2025")).toBeInTheDocument();
   });
 
   it("does not render arbitrary external fileUrl downloads", () => {
